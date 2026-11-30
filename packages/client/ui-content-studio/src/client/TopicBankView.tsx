@@ -11,7 +11,7 @@
  * localStorage under the feature prefix and reloads through the versioned
  * migration (unknown shapes fall back whole).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { clsx } from 'clsx'
 import { IconRefreshOutlineMedium, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
@@ -21,6 +21,7 @@ import type { TopicCollectRequest, TopicCollectResult } from '@deepseek-ai/dsh-c
 import type { CapabilityItem } from './capabilities.ts'
 import { CapabilityPage } from './CapabilityPage.tsx'
 import { TopicBankCanvas } from './TopicBankCanvas.tsx'
+import { relatedTopics, type RelatedTopic } from './related-topics.ts'
 import type { PickedTopic } from './studio-store.ts'
 import { SplitDetail } from './SplitDetail.tsx'
 import type { TemplateController } from './template/template-store.ts'
@@ -248,6 +249,16 @@ export function TopicBankView({
   const selected = items.find(item => item.id === selectedId)
   const exportTarget = exportTheme ?? themes[0] ?? null
   const checkedIds = selectedIds.filter(id => items.some(item => item.id === id))
+
+  // The related topics sit under the create form: typing a title recalls what
+  // the bank already holds on the same terms, so a duplicate idea surfaces
+  // before it is saved rather than after. Memoized on the draft text and the
+  // bank so a keystroke re-ranks but a re-render does not.
+  const formQuery = form === null ? '' : `${form.title} ${form.oneLiner} ${form.tagsText} ${form.description}`
+  const related = useMemo<readonly RelatedTopic[]>(
+    () => relatedTopics(items, formQuery, { excludeId: form?.id ?? undefined }),
+    [items, formQuery, form?.id],
+  )
 
   const patchForm = (patch: Partial<TopicFormState>): void => {
     setForm(current => current === null ? current : { ...current, ...patch })
@@ -658,6 +669,26 @@ export function TopicBankView({
           <button type="button" className={tb.primary} onClick={() => { void submitCreate() }}>{t('topicBank.save')}</button>
           <button type="button" className={tb.btn} onClick={() => { setForm(null) }}>{t('topicBank.cancel')}</button>
         </div>
+        {related.length > 0 && (
+          <div className={tb.relatedPanel}>
+            <span className={tb.fieldLabel}>{t('topicBank.related.title').replace('{n}', String(related.length))}</span>
+            <ul className={tb.relatedList}>
+              {related.map(entry => (
+                <li key={entry.item.id} className={tb.relatedRow}>
+                  <button
+                    type="button"
+                    className={tb.relatedLink}
+                    onClick={() => { setForm(null); selectItem(entry.item.id) }}
+                  >
+                    {entry.item.title}
+                  </button>
+                  <span className={tb.relatedTerms}>{entry.terms.slice(0, 3).join(' · ')}</span>
+                </li>
+              ))}
+            </ul>
+            <span className={tb.relatedHint}>{t('topicBank.related.hint')}</span>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -721,6 +752,22 @@ export function TopicBankView({
       <label className={tb.fieldLabel} htmlFor="topic-bank-description">{t('topicBank.field.description')}</label>
       <textarea id="topic-bank-description" className={clsx(tb.formInput, tb.formTextarea)} value={form.description} placeholder={t('topicBank.field.descriptionPlaceholder')} onChange={(event) => { patchForm({ description: event.target.value }) }} />
       {formError !== null && <p className={tb.formError}>{formError}</p>}
+      {related.length > 0 && (
+        <div className={tb.relatedPanel}>
+          <span className={tb.fieldLabel}>{t('topicBank.related.title').replace('{n}', String(related.length))}</span>
+          <ul className={tb.relatedList}>
+            {related.map(entry => (
+              <li key={entry.item.id} className={tb.relatedRow}>
+                <button type="button" className={tb.relatedLink} onClick={() => { setForm(null); selectItem(entry.item.id) }}>
+                  {entry.item.title}
+                </button>
+                <span className={tb.relatedTerms}>{entry.terms.slice(0, 3).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+          <span className={tb.relatedHint}>{t('topicBank.related.hint')}</span>
+        </div>
+      )}
     </div>
   )
 
