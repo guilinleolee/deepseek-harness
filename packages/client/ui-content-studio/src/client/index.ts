@@ -182,6 +182,23 @@ function mainApply(ctx: Context): void {
       return result.value
     },
   }
+  // The calendar view needs the day-note sidecar the schedule Remote already
+  // serves; both closures ride the same namespace, so no extra host face.
+  const calendar: ContentStudioInjected['calendar'] = {
+    list: schedule.list,
+    put: schedule.put,
+    remove: schedule.remove,
+    getNotes: async () => {
+      const result = await ctx.remote.contentSchedule.getNotes()
+      if (!result.ok) throw new Error(`contentSchedule.getNotes failed: ${result.error.code}: ${result.error.message}`)
+      return result.value
+    },
+    putNote: async (id, text) => {
+      const result = await ctx.remote.contentSchedule.putNote(id, text)
+      if (!result.ok) throw new Error(`contentSchedule.putNote failed: ${result.error.code}: ${result.error.message}`)
+      return result.value
+    },
+  }
   const topics: ContentStudioInjected['topics'] = {
     list: () => unwrap('contentTopics.list', ctx.remote.contentTopics.list()),
     put: input => unwrap('contentTopics.put', ctx.remote.contentTopics.put(input)),
@@ -360,7 +377,7 @@ function mainApply(ctx: Context): void {
       order: 50,
       locale: NS,
       inject: () => ({
-        studio, listOutputs, schedule, competitors, create, personas, sentiment: sentimentGateway, listThemes,
+        studio, listOutputs, schedule, calendar, competitors, create, personas, sentiment: sentimentGateway, listThemes,
         sentimentRead: { getSentiment: sentimentGateway.getSentiment, sentimentStats: sentimentGateway.sentimentStats },
         topics, topicCategories, topicCollect, writeExport, publish, review, interaction, readInteractions, readReviewManifest,
         templates,

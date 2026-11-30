@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-content-studio/README.md
 /:
-  en: 1c97352c875aafaa
-  zh: fd8b38af875b9df8
+  en: 67fbc26feef5eb5f
+  zh: 5fd6a12091ee1551
 /deepseek-ai-dsh-client-ui-content-studio:
   en: 664c5335c451d11a
   zh: b56c4e777b1d028e
 /deepseek-ai-dsh-client-ui-content-studio/summary:
-  en: 2b0286bba10ee76b
-  zh: 91f398772e4038cd
+  en: 90dcf05c1ac0e206
+  zh: bf45b9b8ab6a4617
 /deepseek-ai-dsh-client-ui-content-studio/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-client-ui-content-studio/use-this-package:
-  en: 6f31b5301a11a3c0
-  zh: 84bbf426b3f11105
+  en: 648d3df1d3451fbb
+  zh: b92f069b409c0a73
 /deepseek-ai-dsh-client-ui-content-studio/understand-the-implementation:
   en: 98e214268ad9d906
   zh: c551cf62bedb5bd1

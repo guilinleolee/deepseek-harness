@@ -682,14 +682,22 @@ describe('topic-bank locale pins', () => {
     expect(zhDict['topics.title']).toBeUndefined()
     expect(enDict['nav.topics']).toBeUndefined()
     expect(enDict['topics.title']).toBeUndefined()
-    // The 信息 / 内容 / 日历 columns are removed; their nav vocabulary retires.
+    // The 信息 / 内容 / 库 columns are removed; their nav vocabulary retires.
     expect(zhDict['nav.gather']).toBeUndefined()
     expect(zhDict['nav.content']).toBeUndefined()
-    expect(zhDict['nav.calendar']).toBeUndefined()
     expect(zhDict['nav.library']).toBeUndefined()
     expect(enDict['nav.gather']).toBeUndefined()
     expect(enDict['nav.content']).toBeUndefined()
-    expect(enDict['nav.calendar']).toBeUndefined()
     expect(enDict['nav.library']).toBeUndefined()
+  })
+
+  it('gives the publication calendar its own nav label, not the retired 日历 column', () => {
+    // `nav.calendar` was retired with the old column and now names the
+    // scheduled-publication month instead, so it must exist in every locale and
+    // read as a calendar rather than as a content-library column.
+    expect(zh['nav.calendar']).toBe('日历')
+    expect(en['nav.calendar']).toBe('Calendar')
+    expect(zh['calendar.title']).toBe('发布日历')
+    expect(en['calendar.title']).toBe('Publication calendar')
   })
 })
