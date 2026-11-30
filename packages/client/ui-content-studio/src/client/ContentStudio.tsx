@@ -29,6 +29,7 @@ import { SentimentView, type SentimentGateway } from './SentimentView.tsx'
 import { PersonaView } from './PersonaView.tsx'
 import { CompetitorsView, type CompetitorsViewInjected } from './CompetitorsView.tsx'
 import { CreateView, type CreateGateway } from './CreateView.tsx'
+import { CalendarView, type CalendarGateway } from './CalendarView.tsx'
 import { TopicBankView, type TopicBankGateway, type TopicCategoryGateway, type TopicCollectFace } from './TopicBankView.tsx'
 import { PublishView } from './PublishView.tsx'
 import type { PublishController } from './publish/publish-store.ts'
@@ -48,10 +49,10 @@ import css from './ContentStudio.module.css'
 const COPIED_FEEDBACK_MS = 1600
 
 /** The top-level views; the workbench home is the entry view. */
-type StudioView = 'sentiment' | 'workbench' | 'competitors' | 'topicBank' | 'create' | 'publish' | 'review' | 'interaction' | 'accounts' | 'persona' | 'templates'
+type StudioView = 'sentiment' | 'workbench' | 'competitors' | 'topicBank' | 'create' | 'calendar' | 'publish' | 'review' | 'interaction' | 'accounts' | 'persona' | 'templates'
 
 /** Two-pane data views that need the full main column, not the 960px reading width. */
-const WIDE_VIEWS: ReadonlySet<StudioView> = new Set(['competitors', 'topicBank'])
+const WIDE_VIEWS: ReadonlySet<StudioView> = new Set(['competitors', 'topicBank', 'calendar'])
 
 /** The nav order exactly as specified. */
 const NAV_ITEMS: readonly { view: StudioView; key: StudioKey }[] = [
@@ -60,6 +61,7 @@ const NAV_ITEMS: readonly { view: StudioView; key: StudioKey }[] = [
   { view: 'competitors', key: 'nav.competitors' },
   { view: 'topicBank', key: 'nav.topicBank' },
   { view: 'create', key: 'nav.create' },
+  { view: 'calendar', key: 'nav.calendar' },
   { view: 'publish', key: 'nav.publish' },
   { view: 'review', key: 'nav.review' },
   { view: 'interaction', key: 'nav.interaction' },
@@ -77,6 +79,8 @@ export interface ContentStudioInjected {
     put: (input: ScheduleItemInput) => Promise<ContentScheduleSnapshot>
     remove: (id: ScheduleItem['id']) => Promise<ContentScheduleSnapshot>
   }
+  /** The publication calendar: the schedule face plus its day-note sidecar. */
+  calendar: CalendarGateway
   /** The competitor write face, served by the content-outputs Remote. */
   competitors: Omit<CompetitorsViewInjected, 'listOutputs'>
   /** The sentiment read faces the competitor volume-compare block consumes. */
@@ -128,7 +132,7 @@ const BADGE_CLASS: Record<CapabilityMaturity, string> = {
  * @returns the surface element tree while open; null while closed.
  */
 export function ContentStudio({
-  studio, listOutputs, schedule, competitors, create, personas, sentiment, listThemes,
+  studio, listOutputs, schedule, calendar, competitors, create, personas, sentiment, listThemes,
   sentimentRead, topics, topicCategories, topicCollect, writeExport, publish, review,
   interaction, readInteractions, readReviewManifest, templates, t,
 }: ContentStudioProps) {
@@ -355,6 +359,7 @@ export function ContentStudio({
               />
             )}
             {view === 'templates' && <TemplateLibraryView templates={templates} t={t} />}
+            {view === 'calendar' && <CalendarView calendar={calendar} t={t} />}
             {view === 'create' && (
               <>
                 <CreateView

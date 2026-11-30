@@ -1,5 +1,5 @@
 ---
-description: "The Content Studio web workbench: a browser plugin whose left nav renders the sentiment, benchmark, topic-bank, create, publish, review, interaction, accounts, persona, and template surfaces over the content-outputs Remotes."
+description: "The Content Studio web workbench: a browser plugin whose left nav renders the sentiment, benchmark, topic-bank, create, calendar, publish, review, interaction, accounts, persona, and template surfaces over the content-outputs Remotes."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Content Studio is the web workbench for the content-creation domain: one install adds a sidebar entry that opens a frame-wide surface whose left nav renders the workbench home, sentiment, competitors, topic bank, create, publish, review, interaction, accounts, persona, and template views, all reading and writing the outputs library through the plugin's self-mounted Remotes. The shipped web profile already includes it; install it into any other DSH web profile with one command. Picking a capability copies a structured instruction template (【…】 fill-in markers) to the clipboard — the paste-into-session hop is the user's one action because no composer-draft seam exists yet.
+Content Studio is the web workbench for the content-creation domain: one install adds a sidebar entry that opens a frame-wide surface whose left nav renders the workbench home, sentiment, competitors, topic bank, create, calendar, publish, review, interaction, accounts, persona, and template views, all reading and writing the outputs library through self-mounted Remotes. The shipped web profile already includes it; install it into any other DSH web profile with one command. Picking a capability copies a structured instruction template (【…】 fill-in markers) to the clipboard — the paste-into-session hop is the user's one action because no composer-draft seam exists yet.
 
 ## Table of Contents
 
@@ -31,7 +31,9 @@ Install into any DSH web profile with one command: `dsh plugin --profile web add
 
 The plugin is a **self-contained Remote assembly**: `apply` mounts its own host contributions (`contentOutputs`, `contentSchedule`) through `ctx.remote.$mount()` — the pattern api-remotes established — so the browser bundle carries its whole server face and no in-tree BFF assembly needs to know this plugin exists.
 
-The workbench surface renders its views from one left nav — workbench home, sentiment, competitors, topic bank, create, publish, review, interaction, accounts, persona, and templates. **Create** is the dual-intent capability menu: the finished-artifact tab groups verbs by medium (visual & cards, writing, video, audio), and the operation tab groups them by process stage (discover & topics, plan & positioning, publish & quality gate, data & review). Every capability carries a maturity badge — **Verified**, **Ready**, **Needs setup**, **Incoming** — so a pick sets expectations before it runs. Picking copies a structured instruction template (【…】 fill-in markers) to the clipboard; the paste-into-session hop is the user's one action because no composer-draft seam exists yet.
+The workbench surface renders its views from one left nav — workbench home, sentiment, competitors, topic bank, create, calendar, publish, review, interaction, accounts, persona, and templates. **Create** is the dual-intent capability menu: the finished-artifact tab groups verbs by medium (visual & cards, writing, video, audio), and the operation tab groups them by process stage (discover & topics, plan & positioning, publish & quality gate, data & review). Every capability carries a maturity badge — **Verified**, **Ready**, **Needs setup**, **Incoming** — so a pick sets expectations before it runs. Picking copies a structured instruction template (【…】 fill-in markers) to the clipboard; the paste-into-session hop is the user's one action because no composer-draft seam exists yet.
+
+**Calendar** is the publication month over the `contentSchedule` items: a Monday-first grid where each day carries up to three title pills, a backlog column for entries dated outside the rendered month, and the selected day's panel with its items and day note. Dragging a card onto another day rewrites only that item's date, the status button advances it through idea → draft → scheduled → published, and an overdue list offers a one-tap move to today. The stat row reads the next unpublished entry, the consecutive published-day streak ending today, and the overdue count. Every write is one `contentSchedule.put` / `putNote` call, so the calendar file stays the single source of truth and nothing is mirrored client-side.
 
 Escape or the header close button dismisses the surface; closed state renders null while the slot entry stays mounted. Both target slots are declared by other plugins, so `apply` installs both registrations atomically through one `slots.inject()` generator for the declaration lifetime, and the components share one open/close controller injected into each.
 
