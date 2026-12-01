@@ -84,13 +84,13 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every account summary, sorted by name.
    */
   @Remote('listAccounts')
-  async listAccountsRemote(): Promise<AccountListValue> {
+  listAccountsRemote(): Promise<AccountListValue> {
     const domain = this.requireDomain()
     const accounts: AccountSummaryValue[] = []
     for (const [, account] of domain.table('accounts').entries()) {
       accounts.push(projectAccount(account))
     }
-    return { accounts: accounts.sort((a, b) => a.name.localeCompare(b.name)) }
+    return Promise.resolve({ accounts: accounts.sort((a, b) => a.name.localeCompare(b.name)) })
   }
 
   /**
@@ -99,7 +99,7 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns the account's wire summary; rejects when neither id nor name matches.
    */
   @Remote('getAccountState')
-  async getAccountStateRemote(ref: AccountRef): Promise<AccountSummaryValue> {
+  getAccountStateRemote(ref: AccountRef): Promise<AccountSummaryValue> {
     const domain = this.requireDomain()
     const table = domain.table('accounts')
     let account: Account | undefined
@@ -114,7 +114,7 @@ export class QuantResearchService extends TypertRemoteService {
     if (account === undefined) {
       throw new Error(`未找到账户：${ref.account_id ?? ref.name ?? '(未指定)'}`)
     }
-    return projectAccount(account)
+    return Promise.resolve(projectAccount(account))
   }
 
   /**
@@ -122,13 +122,13 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every note summary, newest first.
    */
   @Remote('listNotes')
-  async listNotesRemote(): Promise<NoteListValue> {
+  listNotesRemote(): Promise<NoteListValue> {
     const domain = this.requireDomain()
     const notes: NoteSummaryValue[] = []
     for (const [, note] of domain.table('research_notes').entries()) {
       notes.push(projectNote(note))
     }
-    return { notes: notes.sort((a, b) => b.created_at - a.created_at) }
+    return Promise.resolve({ notes: notes.sort((a, b) => b.created_at - a.created_at) })
   }
 
   /**
@@ -136,13 +136,13 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every snapshot summary, newest first.
    */
   @Remote('listResultSnapshots')
-  async listResultSnapshotsRemote(): Promise<SnapshotListValue> {
+  listResultSnapshotsRemote(): Promise<SnapshotListValue> {
     const domain = this.requireDomain()
     const snapshots: ResultSnapshotSummaryValue[] = []
     for (const [, snapshot] of domain.table('result_snapshots').entries()) {
       snapshots.push(projectSnapshot(snapshot))
     }
-    return { snapshots: snapshots.sort((a, b) => b.created_at - a.created_at) }
+    return Promise.resolve({ snapshots: snapshots.sort((a, b) => b.created_at - a.created_at) })
   }
 
   /**
@@ -151,17 +151,17 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns the snapshot's equity curve; rejects for an unknown id.
    */
   @Remote('getEquityCurve')
-  async getEquityCurveRemote(ref: { result_id: string }): Promise<EquityCurveValue> {
+  getEquityCurveRemote(ref: { result_id: string }): Promise<EquityCurveValue> {
     const domain = this.requireDomain()
     const snapshot = domain.table('result_snapshots').get(ResultSnapshotId(ref.result_id))
     if (snapshot === undefined) {
       throw new Error(`未找到回测快照：${ref.result_id}`)
     }
-    return {
+    return Promise.resolve({
       result_id: snapshot.id,
       symbol: snapshot.symbol,
       equity: snapshot.equity.map(point => ({ date: point.date, value: point.value })),
-    }
+    })
   }
 }
 
