@@ -13,6 +13,7 @@ The creation family owns the durable surface the agent writes finished content i
 ## Table of Contents
 
 - [Packages](#packages)
+- [Related documentation](#related-documentation)
 - [Dev Note](#dev-note)
 
 -----
@@ -25,6 +26,12 @@ The creation family owns the durable surface the agent writes finished content i
 | `content-topics/` | `contentTopics/list`, `put`, `delete` Remote over the library's `_topics.json` topic bank | — (Remote-only gateway) |
 
 The on-disk formats are `formatVersion 0` with no compatibility promise, per the repository's pre-release stance.
+
+<a id="related-documentation"></a>
+## Related documentation
+
+- [Content library](../../docs/subsystems/content-library.md) — the directory and metadata format these gateways project, and the write discipline they share.
+- [Content Studio](../client/ui-content-studio/README.md) — the browser workbench that reads every face above.
 
 <a id="dev-note"></a>
 ### Dev Note

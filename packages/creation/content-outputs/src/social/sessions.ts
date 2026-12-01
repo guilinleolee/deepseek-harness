@@ -21,19 +21,34 @@ function isUsableState(raw: string): boolean {
   }
 }
 
-/** The per-platform storage-state file path. */
+/**
+ * The per-platform storage-state file path.
+ * @param dir - the storage directory.
+ * @param platform - the target social platform.
+ * @returns the resulting string.
+ */
 export function sessionPath(dir: string, platform: SocialPlatform): string {
   return join(dir, `${platform}.json`)
 }
 
-/** Persist one Playwright storage state; the directory is created 0700 on demand. */
+/**
+ * Persist one Playwright storage state; the directory is created 0700 on demand.
+ * @param dir - the storage directory.
+ * @param platform - the target social platform.
+ * @param storageState - the Playwright storage state to persist.
+ */
 export async function saveSession(dir: string, platform: SocialPlatform, storageState: string): Promise<void> {
   const file = sessionPath(dir, platform)
   await mkdir(dirname(file), { recursive: true, mode: 0o700 })
   await writeFileAtomic(file, storageState, { mode: 0o600, dirMode: 0o700 })
 }
 
-/** Read the stored storage state, or null when absent/unusable. */
+/**
+ * Read the stored storage state, or null when absent/unusable.
+ * @param dir - the storage directory.
+ * @param platform - the target social platform.
+ * @returns a promise of the value, or null when the file is absent.
+ */
 export async function readSession(dir: string, platform: SocialPlatform): Promise<string | null> {
   let raw: string
   try {
@@ -44,12 +59,21 @@ export async function readSession(dir: string, platform: SocialPlatform): Promis
   return isUsableState(raw) ? raw : null
 }
 
-/** Whether a usable storage state exists. */
+/**
+ * Whether a usable storage state exists.
+ * @param dir - the storage directory.
+ * @param platform - the target social platform.
+ * @returns a promise of whether the condition holds.
+ */
 export async function hasSession(dir: string, platform: SocialPlatform): Promise<boolean> {
   return (await readSession(dir, platform)) !== null
 }
 
-/** Drop the stored session (the user asks to log out). Absent file is a no-op. */
+/**
+ * Drop the stored session (the user asks to log out). Absent file is a no-op.
+ * @param dir - the storage directory.
+ * @param platform - the target social platform.
+ */
 export async function forgetSession(dir: string, platform: SocialPlatform): Promise<void> {
   await rm(sessionPath(dir, platform), { force: true })
 }

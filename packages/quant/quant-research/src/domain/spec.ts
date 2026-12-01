@@ -19,20 +19,37 @@ export type ComplianceDenialId = Branded<'ComplianceDenialId'>
 export type AccountId = Branded<'AccountId'>
 /** One simulated fill inside a virtual account. */
 export type OrderId = Branded<'OrderId'>
+/** One research note. */
 export type ResearchNoteId = Branded<'ResearchNoteId'>
 /** One persisted backtest result snapshot (PRT panel equity curve). */
 export type ResultSnapshotId = Branded<'ResultSnapshotId'>
 
-/** Brand a plain string as an account id. */
+/**
+ * Brand a plain string as an account id.
+ * @param value - the plain string to brand.
+ * @returns the branded account id.
+ */
 export const AccountId = (value: string): AccountId => value as AccountId
 
-/** Brand a plain string as an order id. */
+/**
+ * Brand a plain string as an order id.
+ * @param value - the plain string to brand.
+ * @returns the branded order id.
+ */
 export const OrderId = (value: string): OrderId => value as OrderId
 
-/** Brand a plain string as a research note id. */
+/**
+ * Brand a plain string as a research note id.
+ * @param value - the plain string to brand.
+ * @returns the branded research-note id.
+ */
 export const ResearchNoteId = (value: string): ResearchNoteId => value as ResearchNoteId
 
-/** Brand a plain string as a result-snapshot id. */
+/**
+ * Brand a plain string as a result-snapshot id.
+ * @param value - the plain string to brand.
+ * @returns the branded result-snapshot id.
+ */
 export const ResultSnapshotId = (value: string): ResultSnapshotId => value as ResultSnapshotId
 
 /**
@@ -94,6 +111,7 @@ export const orderSchema = z.object({
 /** One simulated fill record. */
 export type Order = z.infer<typeof orderSchema>
 
+/** One research note record: title, body, and an optional symbol and tag set. */
 export const researchNoteSchema = z.object({
   id: z.string().min(1).transform(ResearchNoteId),
   title: z.string().min(1),
@@ -105,6 +123,7 @@ export const researchNoteSchema = z.object({
   ),
   created_at: epochMs,
 })
+/** One validated research note. */
 export type ResearchNote = z.infer<typeof researchNoteSchema>
 
 /** One persisted equity-curve point (date string plus account equity). */

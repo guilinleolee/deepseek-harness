@@ -13,6 +13,7 @@ creation 族拥有 agent 写入成品的持久化磁盘面：产物库根目录�
 ## 目录
 
 - [包](#packages)
+- [相关文档](#related-documentation)
 - [开发备注](#dev-note)
 
 -----
@@ -25,6 +26,12 @@ creation 族拥有 agent 写入成品的持久化磁盘面：产物库根目录�
 | `content-topics/` | `contentTopics/list`、`put`、`delete` Remote，读写库根的 `_topics.json` 选题库 | —（仅 Remote 网关） |
 
 磁盘格式为 `formatVersion 0`，无兼容性承诺，遵循仓库的预发布立场。
+
+<a id="related-documentation"></a>
+## 相关文档
+
+- [内容库](../../docs/subsystems/content-library.zh.md) — 这些网关投影的目录与元数据格式，以及它们共用的写入纪律。
+- [内容创作工作台](../client/ui-content-studio/README.zh.md) — 读取上述所有面的浏览器工作台。
 
 <a id="dev-note"></a>
 ### 开发备注

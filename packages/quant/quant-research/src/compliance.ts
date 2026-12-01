@@ -50,6 +50,9 @@ export const ANCHOR_LIMITS = { min: 30, max: 1000 } as const
 
 /** Hard bounds for the cross-sectional panel size and forward-return horizon. */
 export const PANEL_SIZE_LIMITS = { min: 2, max: 10 } as const
+/**
+ * Hard bounds for the cross-IC forward-return horizon and its default.
+ */
 export const HORIZON_LIMITS = { min: 1, max: 20, default: 5 } as const
 /** Hard bounds for the windowed (regime) split of a cross-IC series. */
 export const IC_WINDOWS_LIMITS = { min: 2, max: 6 } as const
@@ -306,6 +309,11 @@ export function inspectAnchorCap(args: RawArgs): ComplianceVerdict {
   return { kind: 'allow' }
 }
 
+/**
+ * Check one cross-IC call's rolling-window count against the configured bounds.
+ * @param args - the raw tool arguments to check.
+ * @returns the verdict: allow, or deny with the reason the count is refused.
+ */
 export function inspectRollingWindowsCap(args: RawArgs): ComplianceVerdict {
   const windows = (args as Record<string, unknown>)['windows']
   if (windows === undefined) return { kind: 'allow' }

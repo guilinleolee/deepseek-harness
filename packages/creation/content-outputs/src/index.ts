@@ -902,6 +902,7 @@ export class ContentOutputsGateway extends TypertRemoteService {
   /**
    * Read the sentiment projection: tasks, mentions, alerts, settings, and
    * the scan state flags.
+ * @returns a promise of the current projection.
    */
   @Remote('getSentiment')
   async getSentiment(): Promise<SentimentSnapshot> {

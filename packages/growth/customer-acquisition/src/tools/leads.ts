@@ -107,7 +107,11 @@ interface LeadRefLike {
   readonly tags?: readonly string[]
 }
 
-/** One human-readable line for a lead ref. */
+/**
+ * One human-readable line for a lead ref.
+ * @param lead - the lead to store.
+ * @returns the resulting string.
+ */
 export function renderLeadRef(lead: LeadRefLike): string {
   const parts = [
     lead.company_name,

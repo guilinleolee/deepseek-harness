@@ -658,12 +658,20 @@ function toScoreTemplateValue(template: ScoreTemplate): ScoreTemplateValue {
   }
 }
 
-/** Narrow profile projection for create/update outputs. */
+/**
+ * Narrow profile projection for create/update outputs.
+ * @param profile - the ICP profile to store.
+ * @returns the reference fields the panel lists.
+ */
 export function toIcpProfileRef(profile: IcpProfile): IcpProfileRefValue {
   return { id: profile.id, name: profile.name, enabled: profile.enabled }
 }
 
-/** Narrow template projection for create/update outputs. */
+/**
+ * Narrow template projection for create/update outputs.
+ * @param template - the template to store.
+ * @returns the reference fields the panel lists.
+ */
 export function toScoreTemplateRef(template: ScoreTemplate): ScoreTemplateRefValue {
   return { id: template.id, name: template.name, enabled: template.enabled }
 }

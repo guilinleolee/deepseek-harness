@@ -27,6 +27,27 @@ function declarations(selector: string): Map<string, string> | undefined {
 }
 
 /**
+ * Declarations of one selector across every block that names it, later
+ * declarations winning — the cascade a browser applies when a selector repeats.
+ * @param selector - exact selector text.
+ * @returns the merged declarations, or undefined when the selector is absent.
+ */
+function mergedDeclarations(selector: string): Map<string, string> | undefined {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, ' ')
+  let merged: Map<string, string> | undefined
+  for (const [, selectorList = '', body = ''] of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!selectorList.split(',').map(value => value.trim()).includes(selector)) continue
+    merged ??= new Map<string, string>()
+    for (const part of body.split(';')) {
+      const colon = part.indexOf(':')
+      if (colon === -1) continue
+      merged.set(part.slice(0, colon).trim(), part.slice(colon + 1).trim().replace(/\s+/g, ' '))
+    }
+  }
+  return merged
+}
+
+/**
  * Every declared selector, including those inside at-rule blocks.
  * @returns the selector text of each comma-separated part.
  */
@@ -193,5 +214,14 @@ describe('SidebarRoot.module.css', () => {
     expect(declarations('.brandName')?.get('font-size')).toBe('18px')
     expect(declarations('.fallbackBrandName')?.get('font-size')).toBe('17px')
     expect(declarations('.fallbackBrandName')?.get('white-space')).toBe('nowrap')
+  })
+
+  it('stacks footer slot occupants and claims a full grid row for each', () => {
+    // Two plugins can fill `sidebar.footer.action` at once. Side by side they
+    // overflow the 264px column, so the container stacks and every occupant
+    // claims the whole row for the footer patch that promotes it to a grid item.
+    expect(mergedDeclarations('.footerActions')?.get('flex-direction')).toBe('column')
+    expect(declarations('.footerActions > *')?.get('grid-column')).toBe('1 / -1')
+    expect(declarations('.footerActions > div > *')?.get('grid-column')).toBe('1 / -1')
   })
 })

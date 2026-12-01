@@ -65,6 +65,7 @@ export function wireDate(year: number, month: number, day: number): string {
 /**
  * Today's local date.
  * @returns the zero-padded `YYYY-MM-DD` date.
+ * @param now - the current time.
  */
 export function todayWireDate(now: Date = new Date()): string {
   return wireDate(now.getFullYear(), now.getMonth() + 1, now.getDate())

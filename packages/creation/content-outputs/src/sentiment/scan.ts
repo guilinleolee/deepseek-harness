@@ -99,7 +99,11 @@ export function classifyByLexicon(text: string): LexiconVerdict {
   return { polarity: 'neu', confidence: 0.3, evidence: null }
 }
 
-/** Whether a lexicon verdict is confident enough to skip the LLM stage. */
+/**
+ * Whether a lexicon verdict is confident enough to skip the LLM stage.
+ * @param verdict - the verdict to record.
+ * @returns whether the condition holds.
+ */
 export function needsRefinement(verdict: LexiconVerdict): boolean {
   return verdict.polarity === 'neu' || verdict.confidence < 0.7
 }
@@ -109,6 +113,7 @@ export function needsRefinement(verdict: LexiconVerdict): boolean {
  * JSON boundary: an unusable body yields an empty map (the caller keeps the
  * lexicon verdicts for those indexes).
  * @param text - exact model text output.
+ * @returns the per-index lexicon verdicts.
  */
 export function parseRefineBatchOutput(text: string): Map<number, LexiconVerdict> {
   const stripped = text.trim().replace(/^```(?:json)?\s*/u, '').replace(/\s*```$/u, '')
@@ -144,6 +149,9 @@ export function parseRefineBatchOutput(text: string): Map<number, LexiconVerdict
  * Match one entry against the task's keyword groups: a group matches when
  * every one of its terms appears in the text (AND within group, OR across
  * groups). The first matching polarized group biases the classification.
+ * @param text - the text to classify.
+ * @param groups - the keyword groups to match against.
+ * @returns whether the text matched and the polarity hint it produced.
  */
 export function matchesKeywordGroups(
   text: string,
@@ -159,6 +167,9 @@ export function matchesKeywordGroups(
   return { matched: false, hint: null }
 }
 
+/**
+ * Model and analyzer options for one scan run.
+ */
 export interface ScanEngineConfig {
   readonly provider: string
   readonly model: string
@@ -168,6 +179,9 @@ export interface ScanEngineConfig {
   readonly analyzer?: 'rules' | 'llm-review'
 }
 
+/**
+ * Injectable collaborators of one scan run; each defaults to the shared implementation.
+ */
 export interface ScanDeps {
   /** Fetch one feed document; defaults to the shared gather fetcher. */
   readonly fetchFeed?: typeof fetchFeedDocument
@@ -219,7 +233,13 @@ function mentionOfEntry(
   }
 }
 
-/** One batched LLM refinement: numbered mentions in, per-index verdicts out. */
+/**
+ * One batched LLM refinement: numbered mentions in, per-index verdicts out.
+ * @param ctx - the plugin context that supplies the model service.
+ * @param policy - the call policy: provider, model, limits, and deadline.
+ * @param items - the items to classify.
+ * @returns a promise of the per-index lexicon verdicts.
+ */
 export async function refineBatchWithLlm(
   ctx: Context,
   policy: AiCallPolicy,
@@ -238,6 +258,7 @@ export async function refineBatchWithLlm(
  * @param settings - the stored settings (blacklists, thresholds).
  * @param ai - the resolved AI call policy for the refinement stage.
  * @returns the scan summary plus the new mentions and aggregated alerts.
+ * @param deps - the injected collaborators.
  */
 export async function runSentimentScan(
   ctx: Context,
@@ -468,6 +489,10 @@ function hostnameOf(feedUrl: string): string {
  * Aggregate negative mentions into deduplicated alerts: one alert per
  * task+day event key, level from the aggregated heat against the
  * configured negative heat threshold.
+ * @param mentions - the mentions to append.
+ * @param settings - the settings block carrying the channel targets.
+ * @param nowIso - the current time as an ISO-8601 string.
+ * @returns the alerts matching the filter.
  */
 export function aggregateAlerts(
   mentions: readonly SentimentMention[],
@@ -507,13 +532,22 @@ export function aggregateAlerts(
   return alerts
 }
 
-/** Summed engagement heat of one mention group (fallback: 100 per mention). */
+/**
+ * Summed engagement heat of one mention group (fallback: 100 per mention).
+ * @param group - the keyword group to match against.
+ * @returns the computed value.
+ */
 export function groupHeatOf(group: readonly SentimentMention[]): number {
   const totalHeat = group.reduce((sum, m) => sum + (m.heat?.likes ?? 0) + (m.heat?.comments ?? 0) + (m.heat?.shares ?? 0), 0)
   return totalHeat > 0 ? totalHeat : group.length * 100
 }
 
-/** Map one aggregated heat against the configured threshold to an alert level. */
+/**
+ * Map one aggregated heat against the configured threshold to an alert level.
+ * @param heat - the aggregated heat value.
+ * @param settings - the settings block carrying the channel targets.
+ * @returns the severity level.
+ */
 export function alertLevelOf(heat: number, settings: SentimentSettings): 1 | 2 | 3 | 4 {
   return heat >= settings.negativeHeatThreshold * 4 ? 1
     : heat >= settings.negativeHeatThreshold ? 2

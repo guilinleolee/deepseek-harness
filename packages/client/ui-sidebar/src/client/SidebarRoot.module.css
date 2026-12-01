@@ -816,6 +816,18 @@
 
 .footerActions {
   display: flex;
+  flex-direction: column;
+}
+
+/* Slot occupants always own a full row. Two layouts can break that, and this
+   guards both: the shell's own flex row would lay multiple occupants side by
+   side and overflow the 264px column (classic Agent mode), and ds-bot's
+   footer-grid patch promotes the entries to grid items where fragment-rendered
+   ones would auto-place into its columns. grid-column is ignored while the
+   container stays flex, so the two rules never fight each other. */
+.footerActions > *,
+.footerActions > div > * {
+  grid-column: 1 / -1;
 }
 
 .collapsed .footArea {

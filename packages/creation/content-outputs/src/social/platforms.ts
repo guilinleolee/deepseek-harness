@@ -21,6 +21,9 @@ export interface SocialPlatformMeta {
   readonly profileUrlPattern: RegExp
 }
 
+/**
+ * Per-platform login and session metadata keyed by platform id.
+ */
 export const SOCIAL_PLATFORM_META: Readonly<Record<SocialPlatform, SocialPlatformMeta>> = {
   xhs: {
     platform: 'xhs',

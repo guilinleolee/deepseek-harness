@@ -52,6 +52,9 @@ export interface SocialCaptureDeps {
   readonly sleep?: (ms: number) => Promise<void>
 }
 
+/**
+ * The capture plugin's config: where sessions persist and the daily cap.
+ */
 export interface SocialCaptureConfig {
   /** Where browser sessions and counters persist. Defaults to `<dsh home>/social-states`. */
   readonly socialStatesDir?: string | undefined
@@ -62,6 +65,9 @@ export interface SocialCaptureConfig {
 const LOGIN_TIMEOUT_MS = 180_000
 const LOGIN_POLL_MS = 2_000
 const SPA_RENDER_WAIT_MS = 2_500
+/**
+ * Daily per-platform capture cap applied when the config names none.
+ */
 export const SOCIAL_CAPTURE_MAX_DAILY = 3
 
 function defaultSleep(ms: number): Promise<void> {
@@ -154,7 +160,13 @@ interface DocumentApi {
   querySelectorAll(selector: string): ArrayLike<{ textContent?: string | null }>
 }
 
-/** Render one extraction into the labeled AI section text. Same input, same bytes. */
+/**
+ * Render one extraction into the labeled AI section text. Same input, same bytes.
+ * @param platform - the target social platform.
+ * @param url - the URL to read.
+ * @param extraction - the extracted insight to store.
+ * @returns the resulting string.
+ */
 export function renderSocialSection(platform: SocialPlatform, url: string, extraction: SocialProfileExtraction): string {
   const lines = [
     `【${SOCIAL_PLATFORM_LABELS[platform]}】${url}`,
@@ -187,7 +199,10 @@ export class SocialCaptureProcessor {
     this.maxDailyCaptures = max
   }
 
-  /** Per-platform availability: stored session presence plus today's capture count. */
+/**
+ * Per-platform availability: stored session presence plus today's capture count.
+ * @returns a promise of every platform's capture status.
+ */
   async statuses(): Promise<SocialStatuses> {
     const counters = await readCounters(this.statesDir, this.deps.now?.() ?? new Date())
     const rows = await Promise.all(SOCIAL_PLATFORMS.map(async platform => ({
@@ -204,6 +219,7 @@ export class SocialCaptureProcessor {
    * 3-minute deadline passes. Concurrent logins per platform collapse onto
    * the running promise. Failures surface through `statuses()` staying
    * session-less and a console error here.
+ * @param platform - the target social platform.
    */
   startLogin(platform: SocialPlatform): void {
     const existing = this.logins.get(platform)
@@ -238,7 +254,11 @@ export class SocialCaptureProcessor {
     }
   }
 
-  /** Whether a login flow is currently running for the platform. */
+/**
+ * Whether a login flow is currently running for the platform.
+ * @param platform - the target social platform.
+ * @returns whether the condition holds.
+ */
   loginPending(platform: SocialPlatform): boolean {
     return this.logins.has(platform)
   }
@@ -247,6 +267,10 @@ export class SocialCaptureProcessor {
    * Capture one profile: consumes a daily slot, opens a headless logged-in
    * page on the user-provided URL, extracts the profile facts, and returns
    * the rendered labeled section for the social AI face.
+ * @param platform - the target social platform.
+ * @param url - the URL to read.
+ * @param now - the current time.
+ * @returns a promise of the captured document metadata.
    */
   async capture(platform: SocialPlatform, url: string, now: Date = this.deps.now?.() ?? new Date()): Promise<SocialCaptureResult> {
     const meta = SOCIAL_PLATFORM_META[platform]
@@ -277,6 +301,8 @@ export class SocialCaptureProcessor {
    * Verify one stored session against its platform: a headless read of the
    * platform home checking the live session cookie (and that the page did
    * not bounce to a login domain). Not a profile read — no frequency slot.
+ * @param platform - the target social platform.
+ * @returns a promise of the platform, whether its session is valid, and the signed-in nickname.
    */
   async verify(platform: SocialPlatform): Promise<{ platform: SocialPlatform; valid: boolean; nickname: string | null }> {
     const meta = SOCIAL_PLATFORM_META[platform]
@@ -294,7 +320,10 @@ export class SocialCaptureProcessor {
     }
   }
 
-  /** Drop the stored session for one platform. */
+/**
+ * Drop the stored session for one platform.
+ * @param platform - the target social platform.
+ */
   async forget(platform: SocialPlatform): Promise<void> {
     await forgetSession(this.statesDir, platform)
   }

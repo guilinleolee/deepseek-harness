@@ -49,6 +49,8 @@ const DEDUP_STRIPPED_PARAMS = /^(utm_|spm|from|share_|scene|chksm|issp|nsukey|re
 /**
  * Normalize one URL for dedup: drop the fragment, lowercase the host, and
  * strip tracking parameters. Unparseable strings pass through unchanged.
+ * @param url - the URL to read.
+ * @returns the resulting string.
  */
 export function normalizeSentimentUrl(url: string): string {
   try {
@@ -165,6 +167,9 @@ function isAlertDelivery(value: unknown): value is SentimentAlertDelivery {
     && isChannelDelivery(value.dingtalk) && isChannelDelivery(value.wecom) && isChannelDelivery(value.email)
 }
 
+/**
+ * Settings served before the first settings write.
+ */
 export const DEFAULT_SENTIMENT_SETTINGS: SentimentSettings = {
   negativeHeatThreshold: 500,
   negativeSurgePercent: 200,
@@ -250,6 +255,8 @@ export type SentimentParse =
 /**
  * Parse one stored manifest body. Future formats never load as current
  * records; invalid JSON is its own refuse-write state.
+ * @param raw - the raw stored body.
+ * @returns the parsed manifest, or the reason it cannot be read.
  */
 export function parseSentimentManifest(raw: string): SentimentParse {
   if (raw.length === 0) return { kind: 'empty' }
@@ -315,6 +322,7 @@ function emptySnapshot(): SentimentSnapshot {
 /**
  * Read the manifest for the projection.
  * @param file - absolute `_sentiment.json` path; a missing file is empty.
+ * @returns a promise of the current projection.
  */
 export async function readSentimentFile(file: string): Promise<SentimentSnapshot> {
   let raw: string
@@ -367,7 +375,13 @@ async function writeManifest(
   await writeFileAtomic(file, body, { mode: 0o600, dirMode: 0o700 })
 }
 
-/** Validate one upsert input into its stored shape. */
+/**
+ * Validate one upsert input into its stored shape.
+ * @param input - the caller-supplied input.
+ * @param existing - the currently stored record, when one exists.
+ * @param now - the current time.
+ * @returns the normalized task, or the reason the input is invalid.
+ */
 export function normalizeSentimentTaskInput(
   input: SentimentTaskInput,
   existing: SentimentTask | undefined,
@@ -436,6 +450,9 @@ async function writeSnapshot(
 /**
  * Upsert one task under a file lock; unknown-id updates reject.
  * @returns the stored task.
+ * @param file - the parsed file being rewritten.
+ * @param input - the caller-supplied input.
+ * @param now - the current time.
  */
 export async function putSentimentTaskFile(
   file: string, input: SentimentTaskInput, now: string = new Date().toISOString(),
@@ -453,7 +470,11 @@ export async function putSentimentTaskFile(
   })
 }
 
-/** Remove one task and its mentions/alerts; removing an unknown id is a no-op. */
+/**
+ * Remove one task and its mentions/alerts; removing an unknown id is a no-op.
+ * @param file - the parsed file being rewritten.
+ * @param id - the record id.
+ */
 export async function deleteSentimentTaskFile(file: string, id: string): Promise<void> {
   await withFileLock(file, async () => {
     const state = await readForWrite(file)
@@ -465,7 +486,14 @@ export async function deleteSentimentTaskFile(file: string, id: string): Promise
   })
 }
 
-/** Flip one task's enabled flag; unknown ids reject. */
+/**
+ * Flip one task's enabled flag; unknown ids reject.
+ * @param file - the parsed file being rewritten.
+ * @param id - the record id.
+ * @param enabled - the new enabled state.
+ * @param now - the current time.
+ * @returns a promise of the updated task.
+ */
 export async function setSentimentTaskEnabledFile(
   file: string, id: string, enabled: boolean, now: string = new Date().toISOString(),
 ): Promise<SentimentTask> {
@@ -480,7 +508,11 @@ export async function setSentimentTaskEnabledFile(
   })
 }
 
-/** Replace the settings block. */
+/**
+ * Replace the settings block.
+ * @param file - the parsed file being rewritten.
+ * @param settings - the settings block carrying the channel targets.
+ */
 export async function putSentimentSettingsFile(file: string, settings: SentimentSettings): Promise<void> {
   await withFileLock(file, async () => {
     const state = await readForWrite(file)
@@ -496,6 +528,9 @@ export async function putSentimentSettingsFile(file: string, settings: Sentiment
  * and hard caps, merges new alerts, and returns the post-write snapshot
  * counts.
  * @returns how many new mention rows and alerts were written.
+ * @param file - the parsed file being rewritten.
+ * @param newMentions - the mentions the scan appended.
+ * @param newAlerts - the alerts the scan raised.
  */
 export async function appendSentimentScanFile(
   file: string,
@@ -556,6 +591,8 @@ export async function appendSentimentScanFile(
  * Persist one batch of alert push-delivery records under a file lock.
  * Unknown ids are skipped (the alert may have been pruned mid-push);
  * updates with no matching alert write nothing.
+ * @param file - the parsed file being rewritten.
+ * @param updates - the report fields to update.
  */
 export async function putSentimentAlertDeliveriesFile(
   file: string,
@@ -574,7 +611,12 @@ export async function putSentimentAlertDeliveriesFile(
   })
 }
 
-/** Mark one alert handled. Unknown ids reject. */
+/**
+ * Mark one alert handled. Unknown ids reject.
+ * @param file - the parsed file being rewritten.
+ * @param id - the record id.
+ * @param now - the current time.
+ */
 export async function handleSentimentAlertFile(file: string, id: string, now: string = new Date().toISOString()): Promise<void> {  await withFileLock(file, async () => {
     const state = await readForWrite(file)
     const alert = state.alerts.find(a => a.id === id)
@@ -588,6 +630,9 @@ export async function handleSentimentAlertFile(file: string, id: string, now: st
  * Attach one dual-perspective adjudication to one alert under a file lock;
  * unknown ids reject and a later run replaces the earlier verdict.
  * @returns the updated alert.
+ * @param file - the parsed file being rewritten.
+ * @param id - the record id.
+ * @param adjudication - the adjudication result to store.
  */
 export async function putSentimentAlertAdjudicationFile(
   file: string, id: string, adjudication: SentimentAlertAdjudication,
@@ -610,6 +655,8 @@ export async function putSentimentAlertAdjudicationFile(
  * Store one generated report under a file lock, replacing any previous one
  * (the manifest keeps the newest report only, like the scan summary).
  * @returns the stored report.
+ * @param file - the parsed file being rewritten.
+ * @param report - the report to store.
  */
 export async function putSentimentReportFile(file: string, report: SentimentReport): Promise<SentimentReport> {
   await withFileLock(file, async () => {

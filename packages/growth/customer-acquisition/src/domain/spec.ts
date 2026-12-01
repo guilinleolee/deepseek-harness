@@ -62,6 +62,7 @@ function updatedAtNotBeforeCreated<S extends z.ZodType<{ created_at: number; upd
 
 // ---------------------------------------------------------------- leads ----
 
+/** Zod schema validating the lead record. */
 export const leadSchema = updatedAtNotBeforeCreated(z.object({
   id: brandedId(LeadId),
   owner_id: brandedId(UserId).optional(),
@@ -87,8 +88,10 @@ export const leadSchema = updatedAtNotBeforeCreated(z.object({
   ...auditTrail,
 }))
 
+/** One validated lead record. */
 export type Lead = z.infer<typeof leadSchema>
 
+/** Zod schema validating the follow-up note. */
 export const leadFollowupSchema = z.object({
   id: brandedId(FollowupId),
   lead_id: brandedId(LeadId),
@@ -96,8 +99,10 @@ export const leadFollowupSchema = z.object({
   created_at: epochMs,
 })
 
+/** One validated follow-up note. */
 export type LeadFollowup = z.infer<typeof leadFollowupSchema>
 
+/** Zod schema validating the lead document. */
 export const leadDocumentSchema = updatedAtNotBeforeCreated(z.object({
   id: brandedId(DocumentId),
   lead_id: brandedId(LeadId),
@@ -106,10 +111,12 @@ export const leadDocumentSchema = updatedAtNotBeforeCreated(z.object({
   ...auditTrail,
 }))
 
+/** One validated lead document. */
 export type LeadDocument = z.infer<typeof leadDocumentSchema>
 
 // ------------------------------------------------------------ scoring ----
 
+/** Zod schema validating the scoring run. */
 export const scoreRunSchema = z.object({
   id: brandedId(ScoreRunId),
   lead_id: brandedId(LeadId),
@@ -121,8 +128,10 @@ export const scoreRunSchema = z.object({
   created_at: epochMs,
 })
 
+/** One validated scoring run. */
 export type ScoreRun = z.infer<typeof scoreRunSchema>
 
+/** Zod schema validating the scoring-run item. */
 export const scoreRunItemSchema = z.object({
   id: brandedId(ScoreRunItemId),
   run_id: brandedId(ScoreRunId),
@@ -133,8 +142,10 @@ export const scoreRunItemSchema = z.object({
   created_at: epochMs,
 })
 
+/** One validated scoring-run item. */
 export type ScoreRunItem = z.infer<typeof scoreRunItemSchema>
 
+/** Zod schema validating the ICP dimension. */
 export const icpDimensionSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -142,11 +153,13 @@ export const icpDimensionSchema = z.object({
   weight: z.number().min(0).max(100),
 })
 
+/** One validated ICP dimension. */
 export type IcpDimension = z.infer<typeof icpDimensionSchema>
 
 /** Floating-point tolerance for the weights-sum-to-100 invariant. */
 export const ICP_WEIGHT_TOLERANCE = 0.01
 
+/** Zod schema validating the ICP profile. */
 export const icpProfileSchema = updatedAtNotBeforeCreated(z.object({
   id: brandedId(IcpProfileId),
   name: z.string().min(1),
@@ -176,8 +189,10 @@ export const icpProfileSchema = updatedAtNotBeforeCreated(z.object({
   }
 })
 
+/** One validated ICP profile. */
 export type IcpProfile = z.infer<typeof icpProfileSchema>
 
+/** Zod schema validating the scoring template. */
 export const scoreTemplateSchema = updatedAtNotBeforeCreated(z.object({
   id: brandedId(ScoreTemplateId),
   name: z.string().min(1),
@@ -187,18 +202,22 @@ export const scoreTemplateSchema = updatedAtNotBeforeCreated(z.object({
   ...auditTrail,
 }))
 
+/** One validated scoring template. */
 export type ScoreTemplate = z.infer<typeof scoreTemplateSchema>
 
 // ------------------------------------------------------------- copy ----
 
+/** Zod schema validating the template variable. */
 export const contentTemplateVariableSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
   example: z.string().optional(),
 })
 
+/** One validated template variable. */
 export type ContentTemplateVariable = z.infer<typeof contentTemplateVariableSchema>
 
+/** Zod schema validating the nurture-copy template. */
 export const contentTemplateSchema = updatedAtNotBeforeCreated(z.object({
   id: brandedId(ContentTemplateId),
   name: z.string().min(1),
@@ -211,8 +230,10 @@ export const contentTemplateSchema = updatedAtNotBeforeCreated(z.object({
   ...auditTrail,
 }))
 
+/** One validated nurture-copy template. */
 export type ContentTemplate = z.infer<typeof contentTemplateSchema>
 
+/** Zod schema validating the generated-copy artifact. */
 export const generatedContentSchema = z.object({
   id: brandedId(GeneratedContentId),
   lead_id: brandedId(LeadId),
@@ -223,10 +244,12 @@ export const generatedContentSchema = z.object({
   created_at: epochMs,
 })
 
+/** One validated generated-copy artifact. */
 export type GeneratedContent = z.infer<typeof generatedContentSchema>
 
 // --------------------------------------------------------------- sop ----
 
+/** Zod schema validating the SOP rule. */
 export const sopRuleSchema = z.object({
   intent_level: intentLevelSchema,
   cadence: z.string().min(1),
@@ -235,8 +258,10 @@ export const sopRuleSchema = z.object({
   risks: z.array(z.string().min(1)),
 })
 
+/** One validated SOP rule. */
 export type SopRule = z.infer<typeof sopRuleSchema>
 
+/** Zod schema validating the SOP template. */
 export const sopTemplateSchema = updatedAtNotBeforeCreated(z.object({
   id: brandedId(SopTemplateId),
   name: z.string().min(1),
@@ -259,8 +284,10 @@ export const sopTemplateSchema = updatedAtNotBeforeCreated(z.object({
   })
 })
 
+/** One validated SOP template. */
 export type SopTemplate = z.infer<typeof sopTemplateSchema>
 
+/** Zod schema validating the SOP task. */
 export const sopTaskSchema = updatedAtNotBeforeCreated(z.object({
   id: brandedId(SopTaskId),
   lead_id: brandedId(LeadId),
@@ -271,10 +298,12 @@ export const sopTaskSchema = updatedAtNotBeforeCreated(z.object({
   ...auditTrail,
 }))
 
+/** One validated SOP task. */
 export type SopTask = z.infer<typeof sopTaskSchema>
 
 // --------------------------------------------------------------- geo ----
 
+/** Zod schema validating the GEO scan. */
 export const geoScanSchema = z.object({
   id: brandedId(GeoScanId),
   url: z.string().min(1),
@@ -284,8 +313,10 @@ export const geoScanSchema = z.object({
   error: z.string().optional(),
 })
 
+/** One validated GEO scan. */
 export type GeoScan = z.infer<typeof geoScanSchema>
 
+/** Zod schema validating the GEO finding. */
 export const geoFindingSchema = z.object({
   id: z.string().min(1),
   category: z.string().min(1),
@@ -295,16 +326,20 @@ export const geoFindingSchema = z.object({
   evidence_page: z.string().optional(),
 })
 
+/** One validated GEO finding. */
 export type GeoFinding = z.infer<typeof geoFindingSchema>
 
+/** Zod schema validating the GEO artifacts. */
 export const geoArtifactsSchema = z.object({
   faq_material: z.string().optional(),
   brand_kit: z.string().optional(),
   tasks: z.array(z.string().min(1)),
 })
 
+/** One validated set of GEO artifacts. */
 export type GeoArtifacts = z.infer<typeof geoArtifactsSchema>
 
+/** Zod schema validating the GEO report. */
 export const geoReportSchema = z.object({
   id: brandedId(GeoReportId),
   scan_id: brandedId(GeoScanId),
@@ -318,10 +353,12 @@ export const geoReportSchema = z.object({
   created_at: epochMs,
 })
 
+/** One validated GEO report. */
 export type GeoReport = z.infer<typeof geoReportSchema>
 
 // ------------------------------------------------------------- audit ----
 
+/** Zod schema validating the audit-log entry. */
 export const auditLogSchema = z.object({
   id: brandedId(AuditLogId),
   source: auditSourceSchema,
@@ -333,10 +370,12 @@ export const auditLogSchema = z.object({
   created_at: epochMs,
 })
 
+/** One validated audit-log entry. */
 export type AuditLog = z.infer<typeof auditLogSchema>
 
 // ----------------------------------------------------------- settings ----
 
+/** Zod schema validating the settings block. */
 export const customerAcquisitionSettingsSchema = z.object({
   default_icp_profile_id: z.string().min(1).optional(),
   default_score_template_id: z.string().min(1).optional(),
@@ -347,6 +386,7 @@ export const customerAcquisitionSettingsSchema = z.object({
   sop_todo_write_enabled: z.boolean().default(true),
 })
 
+/** One validated settings block. */
 export type CustomerAcquisitionSettings = z.infer<typeof customerAcquisitionSettingsSchema>
 
 /** Value served before the first settings write; the compliance caps are baked in. */

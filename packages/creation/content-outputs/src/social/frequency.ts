@@ -17,12 +17,20 @@ export interface CaptureCounters {
   readonly counts: Partial<Record<SocialPlatform, number>>
 }
 
-/** The counter file lives beside the sessions. */
+/**
+ * The counter file lives beside the sessions.
+ * @param dir - the storage directory.
+ * @returns the resulting string.
+ */
 export function countersPath(dir: string): string {
   return join(dir, 'capture-counts.json')
 }
 
-/** The local calendar day (YYYY-MM-DD), injected as `now` for tests. */
+/**
+ * The local calendar day (YYYY-MM-DD), injected as `now` for tests.
+ * @param now - the current time.
+ * @returns the resulting string.
+ */
 export function localDay(now: Date): string {
   const y = now.getFullYear()
   const m = String(now.getMonth() + 1).padStart(2, '0')
@@ -30,7 +38,12 @@ export function localDay(now: Date): string {
   return `${y}-${m}-${d}`
 }
 
-/** Read today's counters; a stale-date or unreadable file counts as empty. */
+/**
+ * Read today's counters; a stale-date or unreadable file counts as empty.
+ * @param dir - the storage directory.
+ * @param now - the current time.
+ * @returns a promise of the persisted counters.
+ */
 export async function readCounters(dir: string, now: Date): Promise<CaptureCounters> {
   let raw: string
   try {

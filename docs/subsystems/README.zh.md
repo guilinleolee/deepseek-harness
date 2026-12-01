@@ -76,5 +76,6 @@
 | [otel.md](otel.zh.md) | 共享普通事件与 Session 日志 OTLP 通道 |
 | [product-telemetry.md](product-telemetry.zh.md) | 显式产品分析事件提交与 OTLP/HTTP 传输 |
 | [platform-services.md](platform-services.zh.md) | 产品平台服务：量化研究、获客（含 GEO 诊断）与 dragon-assets 桥接栈 |
+| [content-library.md](content-library.zh.md) | 磁盘上的内容创作库：目录与元数据格式、投影它的三个 Remote 网关，以及它们共用的写入纪律 |
 
 > 这些页面上的类型声明及其 JSDoc 与源码等价，并由 `pnpm run verify-type-equiv` 检查漂移（见 [development.md](../development.zh.md#documenting-types-verbatim-ts-type-equiv)）。普通块保留完整声明；`public-api` 块保留去除实现体的公开 class 声明。Cordis 服务与事件使用每页生成的 **Cordis API** 小节。

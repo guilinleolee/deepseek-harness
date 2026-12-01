@@ -99,7 +99,7 @@ function readRegistry(path: string): RegistryEntry[] {
       id,
       license: String(entry.license ?? ''),
       commercialUse: String(entry.commercial_use ?? ''),
-      obligations: Array.isArray(obligations) ? obligations.map((item) => String(item)) : [],
+      obligations: Array.isArray(obligations) ? obligations.map(item => String(item)) : [],
       upstream: String(entry.upstream ?? ''),
       note: String(entry.note ?? ''),
     })

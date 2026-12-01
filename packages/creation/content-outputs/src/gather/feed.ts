@@ -36,6 +36,8 @@ export interface GatherFetchDeps {
  * otherwise a comma/space-separated domain list where an entry also admits
  * its subdomains. The platform injects it per instance (instances.json env),
  * the same channel as CREATOR_WORKBENCH_SKILLS_PATH.
+ * @param raw - the allowlist variable value; undefined leaves every host admitted.
+ * @returns the allowlist, or undefined when the host is unrestricted.
  */
 export function resolveAllowedFeedHosts(raw = process.env.GATHER_ALLOWED_FEED_HOSTS): readonly string[] | undefined {
   if (raw === undefined) return undefined
@@ -47,6 +49,7 @@ export function resolveAllowedFeedHosts(raw = process.env.GATHER_ALLOWED_FEED_HO
  * subdomains (`example.com` admits `api.example.com`, not `notexample.com`).
  * @param host - URL hostname (already port-free) lowercased by the caller or this helper.
  * @param allowed - the resolved allowlist; `undefined` admits everything.
+ * @returns whether the condition holds.
  */
 export function isFeedHostAllowed(host: string, allowed: readonly string[] | undefined): boolean {
   if (allowed === undefined) return true

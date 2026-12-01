@@ -367,6 +367,9 @@ function plainText(html: string): string {
 /**
  * Concatenate the two hashes for a stable mixed key (kept for parity with
  * documented reference implementations; unused when keys arrive pre-split).
+ * @param imgKey - the image field key to read.
+ * @param subKey - the subject field key to read.
+ * @returns the resulting string.
  */
 export function mixedKeyOf(imgKey: string, subKey: string): string {
   return createHmac('sha256', imgKey).update(subKey).digest('hex').slice(0, 32)

@@ -13,6 +13,7 @@ English | [中文](README.zh.md)
 ## Table of Contents
 
 - [Packages](#packages)
+- [Related documentation](#related-documentation)
 - [Dev Note](#dev-note)
 
 -----
@@ -22,6 +23,12 @@ English | [中文](README.zh.md)
 |---|---|---|
 | [`customer-acquisition/`](customer-acquisition/README.md) | Customer-acquisition domain, PermissionContext seam, compliance gate, P0 tools, Remote gateway | `customerAcquisition`, `permissionContext` |
 | [`customer-acquisition-geo/`](customer-acquisition-geo/README.md) | GEO diagnosis module: bounded serial crawler, deterministic analyzer, four model-facing tools | `geoDiagnosis` |
+
+<a id="related-documentation"></a>
+## Related documentation
+
+- [Platform services](../../docs/subsystems/platform-services.md) — the quant, acquisition, GEO, and dragon-assets services and their generated Cordis reference.
+- [Customer acquisition workbench](../client/ui-customer-acquisition/README.md) — the browser panel these Remotes serve.
 
 <a id="dev-note"></a>
 ### Dev Note

@@ -113,6 +113,7 @@ function findAccountByName(table: AccountsTable, name: string): Account | undefi
  * @param now - the execution timestamp (injected for tests).
  * @param newId - the id factory (injected for tests).
  * @returns the stored post-trade account.
+ * @param cashAfter - the account cash after every fill.
  */
 export async function applyTrades(
   accounts: AccountsTable,
