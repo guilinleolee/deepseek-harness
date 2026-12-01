@@ -8,7 +8,11 @@ import type { SentimentMention, SentimentStats, SentimentTask } from './types.ts
 /** The trend window the dashboard renders. */
 export const SENTIMENT_TREND_DAYS = 14
 
-/** Local calendar day (YYYY-MM-DD) of one timestamp. */
+/**
+ * Local calendar day (YYYY-MM-DD) of one timestamp.
+ * @param iso - the timestamp to convert.
+ * @returns the resulting string.
+ */
 export function localDayOf(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
@@ -23,6 +27,7 @@ export function localDayOf(iso: string): string {
  * @param mentions - the stored mentions (any order).
  * @param tasks - the stored tasks (for the task count).
  * @param now - the current instant anchoring the trend window.
+ * @returns the dashboard projection.
  */
 export function computeSentimentStats(
   mentions: readonly SentimentMention[],

@@ -55,6 +55,7 @@ const cache = new Map<string, { readonly terms: readonly string[]; readonly at: 
  * and never empty. An unusable body yields an empty array — the caller
  * falls back to the raw subjects.
  * @param text - exact model text output.
+ * @returns the resolved list.
  */
 export function parseExpandOutput(text: string): readonly string[] {
   const stripped = text.trim().replace(/^```(?:json)?\s*/u, '').replace(/\s*```$/u, '')
@@ -84,7 +85,13 @@ export function parseExpandOutput(text: string): readonly string[] {
   return result
 }
 
-/** One LLM expansion call, kept injectable so tests can stub the model. */
+/**
+ * One LLM expansion call, kept injectable so tests can stub the model.
+ * @param ctx - the plugin context that supplies the model service.
+ * @param policy - the call policy: provider, model, limits, and deadline.
+ * @param subjects - the subjects to widen into search terms.
+ * @returns a promise of the resolved list.
+ */
 export async function expandWithLlm(
   ctx: Context,
   policy: AiCallPolicy,

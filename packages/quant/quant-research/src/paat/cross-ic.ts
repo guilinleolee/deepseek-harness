@@ -228,6 +228,7 @@ export function summarizeIC(points: readonly CrossICPoint[]): CrossICSummary | n
  * @param points - the IC series.
  * @param summary - the aggregate (null when too few valid readings).
  * @returns the markdown string.
+ * @param windows - the rolling-window count to check.
  */
 export function formatCrossICSummary(
   symbols: readonly string[],

@@ -95,7 +95,7 @@ function readStatusRegistry(path: string): CapabilityEntry[] {
       status: String(entry.status ?? ''),
       component: String(entry.component ?? ''),
       reason: String(entry.reason ?? ''),
-      requires: Array.isArray(requires) ? requires.map((item) => String(item)) : [],
+      requires: Array.isArray(requires) ? requires.map(item => String(item)) : [],
     })
   }
   return entries

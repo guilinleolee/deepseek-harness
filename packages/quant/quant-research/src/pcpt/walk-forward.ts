@@ -356,6 +356,7 @@ export interface RollingWindowResult {
  * @param topN - how many train leaders to keep per window.
  * @param signal - the caller's cancellation signal.
  * @returns one result per window, chronological.
+ * @param onWindow - the callback that runs once per window.
  */
 export async function runRollingWalkForward(
   kernel: QuantKernelClient,
@@ -407,6 +408,7 @@ export async function runRollingWalkForward(
  * @param rankBy - the ranking metric used on every train leg.
  * @param comboCount - combinations re-run per window.
  * @returns the markdown string.
+ * @param anchored - whether the series carries its anchor bar.
  */
 export function formatRollingWalkForwardSummary(
   symbol: string,

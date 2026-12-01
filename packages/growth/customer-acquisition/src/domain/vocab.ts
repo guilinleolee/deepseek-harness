@@ -26,7 +26,13 @@ export const KNOWN_COMPANY_SIZES = ['1-10', '11-50', '51-200', '201-1000', '1000
 
 /** Comma-joined forms reused inside tool descriptions. */
 export const LEAD_SOURCES_HINT = KNOWN_LEAD_SOURCES.join('/')
+/**
+ * Known content types joined into one tool-description hint.
+ */
 export const CONTENT_TYPES_HINT = KNOWN_CONTENT_TYPES.join('/')
+/**
+ * Known company sizes joined into one tool-description hint.
+ */
 export const COMPANY_SIZES_HINT = KNOWN_COMPANY_SIZES.join('/')
 
 /**

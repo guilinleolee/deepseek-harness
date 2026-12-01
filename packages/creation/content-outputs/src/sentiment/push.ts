@@ -12,6 +12,9 @@ import type SMTPTransport from 'nodemailer/lib/smtp-transport'
 
 /** Wire aliases: the push vocabulary is declared on the public type subpath. */
 export type PushChannelOutcome = SentimentPushChannelOutcome
+/**
+ * Wire alias for the round result declared on the public type subpath.
+ */
 export type PushRoundResult = SentimentPushRoundResult
 
 /** Deadline of one webhook POST; a slow IM endpoint must not pin the scan. */
@@ -61,6 +64,9 @@ export function formatAlertMessage(alerts: readonly SentimentAlert[], tasks: rea
 /**
  * POST one text message to a Dingtalk group robot webhook.
  * @returns null on success, else the failure message.
+ * @param url - the webhook endpoint to POST to.
+ * @param message - the digest text to deliver.
+ * @param deps - the injected collaborators.
  */
 export async function pushDingtalk(url: string, message: string, deps: PushDeps = {}): Promise<string | null> {
   return postText(url, { msgtype: 'text', text: { content: message } }, deps)
@@ -69,6 +75,9 @@ export async function pushDingtalk(url: string, message: string, deps: PushDeps 
 /**
  * POST one text message to a WeCom group robot webhook.
  * @returns null on success, else the failure message.
+ * @param url - the webhook endpoint to POST to.
+ * @param message - the digest text to deliver.
+ * @param deps - the injected collaborators.
  */
 export async function pushWecom(url: string, message: string, deps: PushDeps = {}): Promise<string | null> {
   return postText(url, { msgtype: 'text', text: { content: message } }, deps)
@@ -95,6 +104,9 @@ async function postText(url: string, body: unknown, deps: PushDeps): Promise<str
  * on port 465, STARTTLS otherwise; a missing host/recipient/password means
  * the channel is not configured and sends nothing.
  * @returns null on success, else the failure message.
+ * @param settings - the settings block carrying the channel targets.
+ * @param message - the digest text to deliver.
+ * @param deps - the injected collaborators.
  */
 export async function pushEmail(
   settings: SentimentSettings,
@@ -134,6 +146,7 @@ export async function pushEmail(
  * @param tasks - the stored tasks.
  * @param at - the scan instant.
  * @returns per-channel outcomes (`attempted: false` = disabled, unconfigured, or nothing to send).
+ * @param deps - the injected collaborators.
  */
 export async function pushAlertRound(
   settings: SentimentSettings,
@@ -160,12 +173,18 @@ export async function pushAlertRound(
   }
 }
 
-/** The initial delivery record of a channel: not yet attempted. */
+/**
+ * The initial delivery record of a channel: not yet attempted.
+ * @returns the updated channel delivery state.
+ */
 export function freshChannelDelivery(): SentimentAlertChannelDelivery {
   return { status: 'pending', attempts: 0, lastAt: null, lastError: null }
 }
 
-/** The initial per-channel delivery record set of a fresh alert. */
+/**
+ * The initial per-channel delivery record set of a fresh alert.
+ * @returns the initial delivery state.
+ */
 export function freshAlertDelivery(): SentimentAlertDelivery {
   return { dingtalk: freshChannelDelivery(), wecom: freshChannelDelivery(), email: freshChannelDelivery() }
 }
@@ -175,6 +194,10 @@ export function freshAlertDelivery(): SentimentAlertDelivery {
  * unattempted channel keeps its record, a success turns `delivered`, and a
  * failure counts the attempt and stays `pending` until the cap makes it
  * terminal `failed`.
+ * @param current - the current delivery state.
+ * @param outcome - the delivery outcome to record.
+ * @param nowIso - the current time as an ISO-8601 string.
+ * @returns the updated channel delivery state.
  */
 export function advanceChannelDelivery(
   current: SentimentAlertChannelDelivery,
@@ -195,6 +218,9 @@ export function advanceChannelDelivery(
  * Whether one channel is due for a retry: not delivered or terminally
  * failed, under the attempt cap, and past the cooldown since the last try
  * (a never-attempted channel is always due).
+ * @param current - the current delivery state.
+ * @param now - the current time.
+ * @returns whether the condition holds.
  */
 export function isChannelRetryDue(current: SentimentAlertChannelDelivery, now: Date): boolean {
   if (current.status !== 'pending' || current.attempts >= SENTIMENT_PUSH_MAX_ATTEMPTS) return false
@@ -205,6 +231,9 @@ export function isChannelRetryDue(current: SentimentAlertChannelDelivery, now: D
 /**
  * Whether one alert should join the next retry round: every stored channel
  * is due. Alerts without a delivery record predate tracking and never retry.
+ * @param alert - the alert to update.
+ * @param now - the current time.
+ * @returns whether the condition holds.
  */
 export function isAlertRetryDue(alert: SentimentAlert, now: Date): boolean {
   if (alert.handled || alert.delivery === undefined || alert.delivery === null) return false
@@ -216,6 +245,10 @@ export function isAlertRetryDue(alert: SentimentAlert, now: Date): boolean {
 /**
  * Advance one alert's delivery record with one round's outcomes, starting
  * from the fresh record when the alert carries none.
+ * @param alert - the alert to update.
+ * @param round - the round to push.
+ * @param nowIso - the current time as an ISO-8601 string.
+ * @returns the initial delivery state.
  */
 export function advanceAlertDelivery(
   alert: SentimentAlert,
@@ -234,6 +267,8 @@ export function advanceAlertDelivery(
  * Send one test message through every configured channel, regardless of the
  * `notifyEnabled` switch (the point is to verify the configuration).
  * @returns per-channel outcomes; unconfigured channels are `attempted: false`.
+ * @param settings - the settings block carrying the channel targets.
+ * @param deps - the injected collaborators.
  */
 export async function pushTestRound(settings: SentimentSettings, deps: PushDeps = {}): Promise<PushRoundResult> {
   const message = '【企业舆情告警】这是一条测试推送。收到即表示该渠道配置可用。'

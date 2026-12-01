@@ -145,6 +145,8 @@ export function frameSentimentReport(
  * Choose the report template deterministically: the crisis brief when an
  * unhandled alert sits at the crisis level or above, the routine daily
  * report otherwise.
+ * @param alerts - the alerts to aggregate.
+ * @returns the sections this template renders.
  */
 export function selectReportTemplate(alerts: readonly SentimentAlert[]): readonly ReportSectionSpec[] {
   const crisis = alerts.some(alert => !alert.handled && alert.level <= SENTIMENT_CRISIS_ALERT_LEVEL)

@@ -78,7 +78,7 @@ function toEntries(value: unknown): ManifestEntry[] {
       tier: String(record.tier ?? ''),
       decision: String(record.decision ?? ''),
       commercialUse: String(record.commercial_use ?? ''),
-      obligations: Array.isArray(record.obligations) ? record.obligations.map((item) => String(item)) : [],
+      obligations: Array.isArray(record.obligations) ? record.obligations.map(item => String(item)) : [],
     })
   }
   return entries
@@ -144,8 +144,8 @@ export function inspectDeliverableSkills(root: string): DeliverableSkillsReport 
   const registry = readJson(registryPath) as { skills?: Record<string, unknown> }
   const registrySkills = registry.skills ?? {}
   const registryIds = Object.keys(registrySkills)
-  const covered = new Set([...deliverable, ...withheld].map((entry) => entry.id))
-  const missing = registryIds.filter((id) => !covered.has(id))
+  const covered = new Set([...deliverable, ...withheld].map(entry => entry.id))
+  const missing = registryIds.filter(id => !covered.has(id))
   if (missing.length > 0) {
     failures.push(
       `DELIVERABLE_SKILLS.json does not cover ${String(missing.length)} registry entries: ${missing.slice(0, 5).join(', ')}`,
