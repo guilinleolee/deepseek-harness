@@ -25,6 +25,9 @@ const NOW = '2026-10-08T10:00:00.000Z'
 // The home resolves "today" as the UTC day, so the fixture must use the
 // same clock rather than a frozen date.
 const TODAY = new Date().toISOString().slice(0, 10)
+// A date that is never "today": a literal would count as due the day it
+// names, which is how this fixture once broke its own assertion.
+const LATER = `${String(Number(TODAY.slice(0, 4)) + 100)}-01-01`
 
 function topic(overrides: Partial<TopicItem> = {}): TopicItem {
   return {
@@ -177,7 +180,7 @@ describe('ContentWorkbench', () => {
     const { onNavigate } = renderHome({
       listSchedule: async () => schedule([
         { id: 'sc-1' as ScheduleItemId, title: 'A post', date: TODAY, time: '09:00', platform: 'xhs', status: 'scheduled', kind: 'content', topic: null, url: null },
-        { id: 'sc-2' as ScheduleItemId, title: 'Later', date: '2026-12-01', time: '09:00', platform: 'xhs', status: 'scheduled', kind: 'content', topic: null, url: null },
+        { id: 'sc-2' as ScheduleItemId, title: 'Later', date: LATER, time: '09:00', platform: 'xhs', status: 'scheduled', kind: 'content', topic: null, url: null },
       ]),
       readInteractions: async () => interactions({ unread: 2, pendingReply: 3 }),
       getSentiment: async () => sentimentSnapshot([alert({ level: 3 })]),
