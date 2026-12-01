@@ -26,6 +26,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { readStringField } from './dragon-registry.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 
@@ -167,16 +168,16 @@ export function inspectDragonIndexSync(root: string): DragonIndexSyncReport {
     const skills = registry.skills ?? {}
 
     const byId = new Map<string, IndexRow>()
-    for (const row of rows) byId.set(String(row.id), row)
+    for (const row of rows) byId.set(row.id, row)
     // Family keys (dbs-*) match every row whose id or directory starts with
     // the key's stem.
     const families = Object.keys(skills).filter(key => key.endsWith('*'))
 
     let checked = 0
     for (const [key, entry] of Object.entries(skills)) {
-      const expectedUse = String(entry.commercial_use ?? 'unverified')
+      const expectedUse = readStringField(entry, 'commercial_use', 'unverified')
       if (expectedUse === 'unverified') continue
-      const expectedLicense = String(entry.license ?? '')
+      const expectedLicense = readStringField(entry, 'license')
 
       let matched: IndexRow | undefined
       if (key.endsWith('*')) {
@@ -195,12 +196,12 @@ export function inspectDragonIndexSync(root: string): DragonIndexSyncReport {
       checked++
       if (expectedLicense && matched.license !== undefined && matched.license !== expectedLicense) {
         failures.push(
-          `SKILLS.jsonl: ${key} license is ${String(matched.license)} but the registry says ${expectedLicense}. Rebuild the index.`,
+          `SKILLS.jsonl: ${key} license is ${matched.license ?? ''} but the registry says ${expectedLicense}. Rebuild the index.`,
         )
       }
       if (matched.commercial_use !== expectedUse) {
         failures.push(
-          `SKILLS.jsonl: ${key} commercial_use is ${String(matched.commercial_use)} but the registry says ${expectedUse}. Rebuild the index.`,
+          `SKILLS.jsonl: ${key} commercial_use is ${matched.commercial_use ?? ''} but the registry says ${expectedUse}. Rebuild the index.`,
         )
       }
     }

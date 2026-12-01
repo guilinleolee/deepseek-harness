@@ -12,6 +12,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
+import { readStringField } from './dragon-registry.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 
@@ -97,11 +98,11 @@ function readRegistry(path: string): RegistryEntry[] {
     const obligations = entry.obligations
     entries.push({
       id,
-      license: String(entry.license ?? ''),
-      commercialUse: String(entry.commercial_use ?? ''),
-      obligations: Array.isArray(obligations) ? obligations.map(item => String(item)) : [],
-      upstream: String(entry.upstream ?? ''),
-      note: String(entry.note ?? ''),
+      license: readStringField(entry, 'license'),
+      commercialUse: readStringField(entry, 'commercial_use'),
+      obligations: Array.isArray(obligations) ? obligations.filter((item): item is string => typeof item === 'string') : [],
+      upstream: readStringField(entry, 'upstream'),
+      note: readStringField(entry, 'note'),
     })
   }
   return entries

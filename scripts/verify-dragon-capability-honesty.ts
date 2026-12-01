@@ -20,6 +20,7 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
+import { readStringField } from './dragon-registry.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 
@@ -92,10 +93,10 @@ function readStatusRegistry(path: string): CapabilityEntry[] {
     const requires = entry.requires
     entries.push({
       id,
-      status: String(entry.status ?? ''),
-      component: String(entry.component ?? ''),
-      reason: String(entry.reason ?? ''),
-      requires: Array.isArray(requires) ? requires.map(item => String(item)) : [],
+      status: readStringField(entry, 'status'),
+      component: readStringField(entry, 'component'),
+      reason: readStringField(entry, 'reason'),
+      requires: Array.isArray(requires) ? requires.filter((item): item is string => typeof item === 'string') : [],
     })
   }
   return entries

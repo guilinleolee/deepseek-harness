@@ -165,7 +165,7 @@ export const DEFAULT_STRESS_SEGMENT = 1 / 3
 export function validateStressParams(params: StressParams): void {
   const scenario: string = params.scenario
   if (scenario !== 'crash' && scenario !== 'liquidity') {
-    throw new QuantError('DATA', `压力场景只支持 crash / liquidity，收到 ${String(params.scenario)}`)
+    throw new QuantError('DATA', `压力场景只支持 crash / liquidity，收到 ${scenario}`)
   }
   if (!Number.isFinite(params.shock) || params.shock < SHOCK_LIMITS.min || params.shock > SHOCK_LIMITS.max) {
     throw new QuantError(

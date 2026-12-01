@@ -322,8 +322,9 @@ export function importSyncPayload(
   let next = manifest
   let added = 0
   let updated = 0
-  for (const entry of payload.works) {
-    if (typeof entry !== 'object' || entry === null || typeof entry.title !== 'string' || entry.title.trim().length === 0) continue
+  for (const candidate of record.works as readonly unknown[]) {
+    if (!isSyncWorkPayload(candidate)) continue
+    const entry = candidate
     // Works with body or comments land a body asset so the AI teardown reads
     // them; the file name is stable per platform id, so re-syncs overlay the
     // same file while a stored textFile is never downgraded.
@@ -365,6 +366,13 @@ export function importSyncPayload(
   }
   const base = { manifest: next, added, updated, assets }
   return accountPatch === undefined ? base : { ...base, accountPatch }
+}
+
+/** Narrow one untrusted works entry from a sync export to a usable payload work. */
+function isSyncWorkPayload(value: unknown): value is SyncWorkPayload {
+  if (typeof value !== 'object' || value === null) return false
+  const entry = value as Record<string, unknown>
+  return typeof entry.title === 'string' && entry.title.trim().length > 0
 }
 
 /**
