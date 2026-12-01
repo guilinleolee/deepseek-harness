@@ -236,7 +236,7 @@ export function isChannelRetryDue(current: SentimentAlertChannelDelivery, now: D
  * @returns whether the condition holds.
  */
 export function isAlertRetryDue(alert: SentimentAlert, now: Date): boolean {
-  if (alert.handled || alert.delivery === undefined || alert.delivery === null) return false
+  if (alert.handled || alert.delivery === undefined) return false
   return isChannelRetryDue(alert.delivery.dingtalk, now)
     || isChannelRetryDue(alert.delivery.wecom, now)
     || isChannelRetryDue(alert.delivery.email, now)

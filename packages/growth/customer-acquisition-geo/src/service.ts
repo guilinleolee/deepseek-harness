@@ -56,6 +56,7 @@ export class GeoDiagnosisService extends Service {
   }
 
   /** Resolve the domain the main plugin opened; never opened or closed here. */
+  // oxlint-disable-next-line typescript/require-await -- async keeps a missing domain a rejection, not a synchronous throw
   protected async [Service.init](): Promise<void> {
     const open = this.ctx.storageDomain.get(customerAcquisitionDomainSpec.name)
     if (open === undefined) {

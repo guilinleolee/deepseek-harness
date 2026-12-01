@@ -10,7 +10,8 @@ import { dirname } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import type {
-  SentimentAlert, SentimentAlertAdjudication, SentimentAlertDelivery, SentimentAlertId, SentimentMention, SentimentPolarity, SentimentReport, SentimentSettings, SentimentSource, SentimentTask,
+  SentimentAlert, SentimentAlertAdjudication, SentimentAlertDelivery, SentimentAlertId, SentimentMention,
+  SentimentPolarity, SentimentReport, SentimentSettings, SentimentSource, SentimentTask,
   SentimentTaskId, SentimentTaskInput, SentimentManifest, SentimentSnapshot,
 } from './types.ts'
 import { SENTIMENT_SOURCES } from './types.ts'
@@ -285,10 +286,11 @@ export function parseSentimentManifest(raw: string): SentimentParse {
       }
       // Same-version safe read: rows stored before occurrence counting read
       // as single-capture with no heat change.
-      const normalized = {
+      const stored: { occurrences?: number; heatDelta?: number } = mention
+      const normalized: SentimentMention = {
         ...mention,
-        ...(mention.occurrences === undefined ? { occurrences: 1 as const } : {}),
-        ...(mention.heatDelta === undefined ? { heatDelta: 0 as const } : {}),
+        occurrences: stored.occurrences ?? 1,
+        heatDelta: stored.heatDelta ?? 0,
       }
       mentions.push(normalized)
     }
@@ -561,7 +563,7 @@ export async function appendSentimentScanFile(
       extra.set(owner, { count: (previous?.count ?? 0) + 1, latest: mention })
     }
     const heatTotal = (heat: SentimentMention['heat']): number => heat === null ? 0 : heat.likes + heat.comments + heat.shares
-    const counted = rows.map(row => {
+    const counted = rows.map((row) => {
       const bump = extra.get(row)
       if (bump === undefined) return row
       // A duplicate refreshes engagement: adopt the newest heat readings and
@@ -602,7 +604,7 @@ export async function putSentimentAlertDeliveriesFile(
   await withFileLock(file, async () => {
     const state = await readForWrite(file)
     const byId = new Map(updates.map(update => [update.id, update.delivery]))
-    const nextAlerts = state.alerts.map(alert => {
+    const nextAlerts = state.alerts.map((alert) => {
       const delivery = byId.get(alert.id)
       return delivery === undefined ? alert : { ...alert, delivery }
     })
@@ -617,7 +619,12 @@ export async function putSentimentAlertDeliveriesFile(
  * @param id - the record id.
  * @param now - the current time.
  */
-export async function handleSentimentAlertFile(file: string, id: string, now: string = new Date().toISOString()): Promise<void> {  await withFileLock(file, async () => {
+export async function handleSentimentAlertFile(
+  file: string,
+  id: string,
+  now: string = new Date().toISOString(),
+): Promise<void> {
+  await withFileLock(file, async () => {
     const state = await readForWrite(file)
     const alert = state.alerts.find(a => a.id === id)
     if (alert === undefined) throw new Error(`unknown sentiment alert: ${id}`)

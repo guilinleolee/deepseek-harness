@@ -23,7 +23,6 @@ import { operatorRequest } from '../permission/types.ts'
 import type { PermissionContextService } from '../permission/types.ts'
 import { toIcpProfileRef, toScoreTemplateRef } from '../scoring/service.ts'
 import type { LeadScoringService } from '../scoring/service.ts'
-import type { IcpDimensionInput } from '../scoring/types.ts'
 import type { SopService } from '../sop/service.ts'
 import { ICP_DIMENSION_PARAMETER_ITEM } from './scoring.ts'
 import {
@@ -227,7 +226,7 @@ export function leadManageTool(deps: LeadManageDeps): ToolDefinition {
       }
       if (args.action === 'get') {
         const leadId = requireString(args.lead_id, 'lead_id', 'get')
-        const detail = await deps.ledger.getLeadDetail(leadId, operator)
+        const detail = deps.ledger.getLeadDetail(leadId, operator)
         return { action: 'get', ...detail }
       }
       const request = pickKeys(args, [...Object.keys(LEAD_FILTER_PARAMETERS), ...Object.keys(PAGING_PARAMETERS)]) as LeadListRequest
@@ -380,7 +379,7 @@ export function icpManageTool(deps: ScoringManageDeps): ToolDefinition {
           ...(args.name === undefined ? {} : { name: args.name }),
           ...(args.industry === undefined ? {} : { industry: args.industry }),
           ...(args.enabled === undefined ? {} : { enabled: args.enabled }),
-          ...(args.dimensions === undefined ? {} : { dimensions: args.dimensions as IcpDimensionInput[] }),
+          ...(args.dimensions === undefined ? {} : { dimensions: args.dimensions }),
         }, operator, 'agent')
         return { action: 'update', profile: toIcpProfileRef(profile) }
       }

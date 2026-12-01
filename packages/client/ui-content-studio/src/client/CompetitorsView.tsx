@@ -348,7 +348,7 @@ export function CompetitorsView(props: CompetitorsViewProps) {
     URL.revokeObjectURL(url)
   }
 
-  const importSyncFile = async (file: File): Promise<void> => {
+  const importSyncFile = (file: File): void => {
     if (manifest === undefined) return
     void act(async () => {
       const result = importSyncPayload(await file.text(), manifest, accounts)
@@ -367,12 +367,13 @@ export function CompetitorsView(props: CompetitorsViewProps) {
           ? result.manifest.syncedAt
           : { ...result.manifest.syncedAt, [result.accountPatch.accountId]: new Date().toISOString() },
       })
-      if (result.accountPatch !== undefined) {
-        persistAccounts(accounts.map(candidate => candidate.id === result.accountPatch!.accountId
+      const patch = result.accountPatch
+      if (patch !== undefined) {
+        persistAccounts(accounts.map(candidate => candidate.id === patch.accountId
           ? {
             ...candidate,
-            ...(result.accountPatch!.followerTier !== undefined ? { followerTier: result.accountPatch!.followerTier } : {}),
-            ...(result.accountPatch!.positioning !== undefined ? { positioning: result.accountPatch!.positioning } : {}),
+            ...(patch.followerTier !== undefined ? { followerTier: patch.followerTier } : {}),
+            ...(patch.positioning !== undefined ? { positioning: patch.positioning } : {}),
           }
           : candidate))
       }
@@ -677,7 +678,7 @@ export function CompetitorsView(props: CompetitorsViewProps) {
               <label className={css.retry} htmlFor={syncInputId}>{t('comp.syncImport')}</label>
               <input id={syncInputId} type="file" accept="application/json,.json" className={css.compFileInput} onChange={(event) => {
                 const file = event.currentTarget.files?.[0]
-                if (file !== undefined) void importSyncFile(file)
+                if (file !== undefined) importSyncFile(file)
                 event.currentTarget.value = ''
               }} />
               <span className={css.listMeta}>{t('comp.workCount', { n: current.works.length })}</span>
@@ -1012,7 +1013,9 @@ function WorkImportForm({ form, accounts, onForm, onSubmit, disabled, t }: {
 }
 
 /** The account registry section. */
-function AccountsSection({ accounts, form, onForm, onSubmit, onRemove, onImport, onExport, onToggle, manifest, onCollect, onAudit, generating, t }: {
+function AccountsSection({
+  accounts, form, onForm, onSubmit, onRemove, onImport, onExport, onToggle, manifest, onCollect, onAudit, generating, t,
+}: {
   accounts: readonly CompetitorAccount[]
   form: AccountForm | undefined
   onForm: (form: AccountForm | undefined) => void

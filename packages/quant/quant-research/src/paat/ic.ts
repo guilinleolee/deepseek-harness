@@ -96,10 +96,10 @@ export function rollingIC(
       const fv = factor[j]
       /* v8 ignore next */
       /* v8 ignore next */ if (fv === null || fv === undefined) continue /* v8 ignore */
-      const currentClose = (bars[j] as KlineBar).close
-      const futureClose = (bars[j + forward] as KlineBar | undefined)?.close
+      const currentClose = bars[j]?.close
+      const futureClose = bars[j + forward]?.close
       /* v8 ignore next */
-      /* v8 ignore next */ if (futureClose === undefined || currentClose <= 0) continue /* v8 ignore */
+      /* v8 ignore next */ if (futureClose === undefined || currentClose === undefined || currentClose <= 0) continue /* v8 ignore */
       factorValues.push(fv)
       forwardReturns.push(futureClose / currentClose - 1)
     }

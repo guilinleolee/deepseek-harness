@@ -84,13 +84,14 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every account summary, sorted by name.
    */
   @Remote('listAccounts')
-  listAccountsRemote(): Promise<AccountListValue> {
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
+  async listAccountsRemote(): Promise<AccountListValue> {
     const domain = this.requireDomain()
     const accounts: AccountSummaryValue[] = []
     for (const [, account] of domain.table('accounts').entries()) {
       accounts.push(projectAccount(account))
     }
-    return Promise.resolve({ accounts: accounts.sort((a, b) => a.name.localeCompare(b.name)) })
+    return { accounts: accounts.sort((a, b) => a.name.localeCompare(b.name)) }
   }
 
   /**
@@ -99,7 +100,8 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns the account's wire summary; rejects when neither id nor name matches.
    */
   @Remote('getAccountState')
-  getAccountStateRemote(ref: AccountRef): Promise<AccountSummaryValue> {
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
+  async getAccountStateRemote(ref: AccountRef): Promise<AccountSummaryValue> {
     const domain = this.requireDomain()
     const table = domain.table('accounts')
     let account: Account | undefined
@@ -114,7 +116,7 @@ export class QuantResearchService extends TypertRemoteService {
     if (account === undefined) {
       throw new Error(`未找到账户：${ref.account_id ?? ref.name ?? '(未指定)'}`)
     }
-    return Promise.resolve(projectAccount(account))
+    return projectAccount(account)
   }
 
   /**
@@ -122,13 +124,14 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every note summary, newest first.
    */
   @Remote('listNotes')
-  listNotesRemote(): Promise<NoteListValue> {
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
+  async listNotesRemote(): Promise<NoteListValue> {
     const domain = this.requireDomain()
     const notes: NoteSummaryValue[] = []
     for (const [, note] of domain.table('research_notes').entries()) {
       notes.push(projectNote(note))
     }
-    return Promise.resolve({ notes: notes.sort((a, b) => b.created_at - a.created_at) })
+    return { notes: notes.sort((a, b) => b.created_at - a.created_at) }
   }
 
   /**
@@ -136,13 +139,14 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every snapshot summary, newest first.
    */
   @Remote('listResultSnapshots')
-  listResultSnapshotsRemote(): Promise<SnapshotListValue> {
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
+  async listResultSnapshotsRemote(): Promise<SnapshotListValue> {
     const domain = this.requireDomain()
     const snapshots: ResultSnapshotSummaryValue[] = []
     for (const [, snapshot] of domain.table('result_snapshots').entries()) {
       snapshots.push(projectSnapshot(snapshot))
     }
-    return Promise.resolve({ snapshots: snapshots.sort((a, b) => b.created_at - a.created_at) })
+    return { snapshots: snapshots.sort((a, b) => b.created_at - a.created_at) }
   }
 
   /**
@@ -151,17 +155,18 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns the snapshot's equity curve; rejects for an unknown id.
    */
   @Remote('getEquityCurve')
-  getEquityCurveRemote(ref: { result_id: string }): Promise<EquityCurveValue> {
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
+  async getEquityCurveRemote(ref: { result_id: string }): Promise<EquityCurveValue> {
     const domain = this.requireDomain()
     const snapshot = domain.table('result_snapshots').get(ResultSnapshotId(ref.result_id))
     if (snapshot === undefined) {
       throw new Error(`未找到回测快照：${ref.result_id}`)
     }
-    return Promise.resolve({
+    return {
       result_id: snapshot.id,
       symbol: snapshot.symbol,
       equity: snapshot.equity.map(point => ({ date: point.date, value: point.value })),
-    })
+    }
   }
 }
 
