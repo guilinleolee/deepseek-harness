@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for content-library.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/content-library.md
+/content-library:
+  en: 45a598e62e915234
+  zh: bc31c934806dfd04
+/content-library/the-library-directory:
+  en: a8fd8488639dda33
+  zh: 56d566c9fb4c1c45
+/content-library/writers-and-readers:
+  en: c0f1542e63099fb0
+  zh: 64faa8bbf78ef51d
+/content-library/write-discipline:
+  en: 740e696c898d57f7
+  zh: 8aaad37599c73699
+/content-library/no-cordis-service:
+  en: 0db7a9b6461d663f
+  zh: 2555261b08e128a6

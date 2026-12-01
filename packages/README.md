@@ -60,6 +60,9 @@ Every package lives in exactly one group; new packages join existing groups, and
 | [`document/`](document/README.md) | Shared Host Office rendering, conversion, and recalculation, the Office tools, and Kit engine resolution |
 | [`attachment/`](attachment/README.md) | Durable attachment identity, validation, local content-addressed storage |
 | [`media/`](media/README.md) | Image-generation capability: provider-neutral seam + OpenAI-compatible provider |
+| [`creation/`](creation/README.md) | The on-disk content-creation library and the Remote gateways that project it |
+| [`growth/`](growth/README.md) | Customer-acquisition loop with its GEO diagnosis module, behind a compliance gate |
+| [`quant/`](quant/README.md) | Kernel-backed market research behind a research-only compliance gate |
 | [`spill/`](spill/README.md) | Spill capability family: storage seam, local impl, tool-result spill policy |
 | [`todo/`](todo/README.md) | The model-facing `todo_write` tool |
 | [`plan/`](plan/README.md) | Plan collaboration state with a direct entry command and reviewed exit |

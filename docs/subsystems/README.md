@@ -76,5 +76,6 @@ One page per subsystem of the DeepSeek Harness: what it is, the data structures 
 | [otel.md](otel.md) | Shared ordinary-event and Session-log OTLP channels |
 | [product-telemetry.md](product-telemetry.md) | Explicit product analytics submission and OTLP/HTTP transport |
 | [platform-services.md](platform-services.md) | the product-platform services: quant research, customer acquisition with GEO diagnosis, and the dragon-assets bridge stack |
+| [content-library.md](content-library.md) | the on-disk content-creation library: its directory and metadata format, the three Remote gateways that project it, and the write discipline they share |
 
 > Type declarations and their JSDoc on these pages are source-equivalent and drift-checked by `pnpm run verify-type-equiv` (see [development.md](../development.md#documenting-types-verbatim-ts-type-equiv)). Ordinary blocks preserve complete declarations; `public-api` blocks preserve body-stripped public class declarations. Cordis services and events use each page's generated **Cordis API** section.

@@ -60,6 +60,9 @@ harness 由 `packages/` 下的 npm 包组装而成，按能力系列分组：会
 | [`document/`](document/README.zh.md) | 共享宿主 Office 渲染、转换与重算、Office 工具与 Kit 引擎解析 |
 | [`attachment/`](attachment/README.zh.md) | 持久附件标识、校验、本地内容寻址存储 |
 | [`media/`](media/README.zh.md) | 图像生成能力：提供商无关的 seam + OpenAI 兼容提供商 |
+| [`creation/`](creation/README.zh.md) | 磁盘上的内容创作库及其投影用的 Remote 网关 |
+| [`growth/`](growth/README.zh.md) | 获客闭环及 GEO 诊断模块，位于合规门禁之后 |
+| [`quant/`](quant/README.zh.md) | 内核支撑的行情研究，位于仅限研究的合规门禁之后 |
 | [`spill/`](spill/README.zh.md) | spill 能力系列：存储 seam、本地实现、工具结果 spill 策略 |
 | [`todo/`](todo/README.zh.md) | 面向模型的 `todo_write` 工具 |
 | [`plan/`](plan/README.zh.md) | Plan 协作状态，提供直接进入命令与经评审的退出 |

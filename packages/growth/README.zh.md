@@ -13,6 +13,7 @@ kind: "package-group"
 ## 目录
 
 - [包](#packages)
+- [相关文档](#related-documentation)
 - [开发备注](#dev-note)
 
 -----
@@ -22,6 +23,12 @@ kind: "package-group"
 |---|---|---|
 | [`customer-acquisition/`](customer-acquisition/README.zh.md) | 获客运营存储域、PermissionContext 能力缝、合规校验器、P0 工具、Remote 网关 | `customerAcquisition`、`permissionContext` |
 | [`customer-acquisition-geo/`](customer-acquisition-geo/README.zh.md) | GEO 诊断模块：边界受控的串行爬虫、确定性分析器、四个模型可见工具 | `geoDiagnosis` |
+
+<a id="related-documentation"></a>
+## 相关文档
+
+- [平台服务](../../docs/subsystems/platform-services.zh.md) — 量化、获客、GEO 与 dragon-assets 服务及其生成的 Cordis 参考。
+- [获客工作台](../client/ui-customer-acquisition/README.zh.md) — 这些 Remote 服务的浏览器面板。
 
 <a id="dev-note"></a>
 ### 开发备注
