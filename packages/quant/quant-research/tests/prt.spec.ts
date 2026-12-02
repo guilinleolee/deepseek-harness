@@ -145,6 +145,6 @@ describe('shockBars', () => {
     expect(() => shockBars(bars, { scenario: 'pandemic' as never, shock: 0.1 })).toThrow(QuantError)
     expect(() => shockBars(bars, { scenario: 'crash', shock: 0.9 })).toThrow(/冲击幅度/)
     expect(() => shockBars(bars, { scenario: 'crash', shock: 0.1, segment: 2 })).toThrow(/压力段占比/)
-    expect(validateStressParams({ scenario: 'crash', shock: SHOCK_LIMITS.default })).toBeUndefined()
+    expect(() => { validateStressParams({ scenario: 'crash', shock: SHOCK_LIMITS.default }) }).not.toThrow()
   })
 })

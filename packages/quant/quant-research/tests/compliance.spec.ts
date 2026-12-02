@@ -113,7 +113,8 @@ describe('inspectWeightCaps', () => {
 
   it('denies leveraged sums', () => {
     const verdict = inspectWeightCaps(rawArgs({ targets: [{ weight: 0.7 }, { weight: 0.7 }] }))
-    expect(verdict).toMatchObject({ kind: 'deny', reason: expect.stringContaining('杠杆') })
+    expect(verdict.kind).toBe('deny')
+    expect(verdict.kind === 'deny' && verdict.reason.includes('杠杆')).toBe(true)
   })
 })
 

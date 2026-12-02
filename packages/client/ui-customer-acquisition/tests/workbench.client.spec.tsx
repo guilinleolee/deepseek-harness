@@ -155,69 +155,69 @@ describe('overview page', () => {
   it('renders the seven metrics and the breakdown table', async () => {
     const { view, face } = renderPage('总览')
     // the initial week+none request lands no breakdown; switch to industry to see it
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('80，88'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('80，88') })
     fireEvent.click(clickButton(view, '按行业'))
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('教育'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('教育') })
     expect(face.getOverview).toHaveBeenCalledWith({ period: 'week' })
     expect(face.getOverview).toHaveBeenLastCalledWith({ period: 'week', group_by: 'industry' })
   })
 
   it('refetches on period and drill-down changes and hides the breakdown on none', async () => {
     const { view, face } = renderPage('总览')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('80，88'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('80，88') })
     const click = (label: string) => fireEvent.click(clickButton(view, label))
     click('今天')
-    await waitFor(() => expect(face.getOverview).toHaveBeenLastCalledWith({ period: 'today' }))
+    await waitFor(() => { expect(face.getOverview).toHaveBeenLastCalledWith({ period: 'today' }) })
     click('按行业')
-    await waitFor(() => expect(face.getOverview).toHaveBeenLastCalledWith({ period: 'today', group_by: 'industry' }))
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('下钻明细'))
+    await waitFor(() => { expect(face.getOverview).toHaveBeenLastCalledWith({ period: 'today', group_by: 'industry' }) })
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('下钻明细') })
     click('不分组的')
-    await waitFor(() => expect(face.getOverview).toHaveBeenLastCalledWith({ period: 'today' }))
-    await waitFor(() => expect(view.getByRole('dialog').textContent).not.toContain('下钻明细'))
+    await waitFor(() => { expect(face.getOverview).toHaveBeenLastCalledWith({ period: 'today' }) })
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).not.toContain('下钻明细') })
   })
 
   it('shows the failure line when the aggregation read rejects', async () => {
     const { view } = renderPage('总览', { getOverview: vi.fn(async () => { throw new Error('聚合失败') }) })
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('聚合失败'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('聚合失败') })
   })
 })
 
 describe('leads page', () => {
   it('renders the lead rows', async () => {
     const { view } = renderPage('线索')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('示例公司'))
-    const body = view.getByRole('dialog').textContent!
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('示例公司') })
+    const body = view.getByRole('dialog').textContent
     expect(body).toContain('王经理')
     expect(body).toContain('high')
   })
 
   it('renders the empty state when no leads are visible', async () => {
     const { view } = renderPage('线索', { listLeads: vi.fn(async () => ({ items: [], total: 0 })) })
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('暂无数据。'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('暂无数据。') })
   })
 })
 
 describe('scoring page', () => {
   it('renders runs, profiles, and templates', async () => {
     const { view } = renderPage('打分')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('零售画像'))
-    const body = view.getByRole('dialog').textContent!
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('零售画像') })
+    const body = view.getByRole('dialog').textContent
     expect(body).toContain('82')
     expect(body).toContain('零售模板')
   })
 
   it('shows the failure line when the runs read rejects', async () => {
     const { view } = renderPage('打分', { listScoreRuns: vi.fn(async () => { throw new Error('runs down') }) })
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('runs down'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('runs down') })
   })
 })
 
 describe('geo page', () => {
   it('opens a report on demand and hides it again', async () => {
     const { view, face } = renderPage('GEO 诊断')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('88'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('88') })
     fireEvent.click(clickButton(view, '查看报告'))
-    await waitFor(() => expect(face.getGeoReport).toHaveBeenCalledWith('r1'))
+    await waitFor(() => { expect(face.getGeoReport).toHaveBeenCalledWith('r1') })
     expect(view.getByRole('dialog').textContent).toContain('# GEO 诊断报告')
     fireEvent.click(clickButton(view, '收起报告'))
     expect(view.getByRole('dialog').textContent).not.toContain('# GEO 诊断报告')
@@ -225,17 +225,17 @@ describe('geo page', () => {
 
   it('reports the failure when the report read rejects', async () => {
     const { view } = renderPage('GEO 诊断', { getGeoReport: vi.fn(async () => { throw new Error('报告不存在') }) })
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('查看报告'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('查看报告') })
     fireEvent.click(clickButton(view, '查看报告'))
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('报告不存在'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('报告不存在') })
   })
 })
 
 describe('copy page', () => {
   it('renders generation records and the copy catalog', async () => {
     const { view } = renderPage('培育文案')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('短信正文'))
-    const body = view.getByRole('dialog').textContent!
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('短信正文') })
+    const body = view.getByRole('dialog').textContent
     expect(body).toContain('首触模板')
     expect(body).toContain('停用')
   })
@@ -244,8 +244,8 @@ describe('copy page', () => {
 describe('sop page', () => {
   it('renders tasks and the SOP catalog', async () => {
     const { view } = renderPage('SOP 跟进')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('微信问候'))
-    const body = view.getByRole('dialog').textContent!
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('微信问候') })
+    const body = view.getByRole('dialog').textContent
     expect(body).toContain('带脚本')
     expect(body).toContain('零售 SOP')
   })
@@ -254,8 +254,8 @@ describe('sop page', () => {
 describe('templates page', () => {
   it('renders all four template kinds', async () => {
     const { view } = renderPage('模板中心')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('零售画像'))
-    const body = view.getByRole('dialog').textContent!
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('零售画像') })
+    const body = view.getByRole('dialog').textContent
     for (const name of ['零售模板', '首触模板', '零售 SOP']) expect(body).toContain(name)
   })
 })
@@ -263,23 +263,23 @@ describe('templates page', () => {
 describe('settings page', () => {
   it('renders the settings snapshot and the audit tail', async () => {
     const { view } = renderPage('设置')
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('10000'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('10000') })
     expect(view.getByRole('dialog').textContent).toContain('settings.update')
   })
 
   it('saves a new page cap through updateSettings', async () => {
     const { view, face } = renderPage('设置')
-    await waitFor(() => expect(view.getByRole('dialog').querySelector('input')).not.toBeNull())
+    await waitFor(() => { expect(view.getByRole('dialog').querySelector('input')).not.toBeNull() })
     const input = view.getByRole('dialog').querySelector('input')!
     fireEvent.change(input, { target: { value: '12' } })
     fireEvent.click(clickButton(view, '保存页数上限'))
-    await waitFor(() => expect(face.updateSettings).toHaveBeenCalledWith({ geo_max_pages: 12 }))
+    await waitFor(() => { expect(face.updateSettings).toHaveBeenCalledWith({ geo_max_pages: 12 }) })
     expect(view.getByRole('dialog').textContent).toContain('已保存')
   })
 
   it('ignores a non-integer page cap without calling the write', async () => {
     const { view, face } = renderPage('设置')
-    await waitFor(() => expect(view.getByRole('dialog').querySelector('input')).not.toBeNull())
+    await waitFor(() => { expect(view.getByRole('dialog').querySelector('input')).not.toBeNull() })
     const input = view.getByRole('dialog').querySelector('input')!
     fireEvent.change(input, { target: { value: 'abc' } })
     fireEvent.click(clickButton(view, '保存页数上限'))
@@ -289,7 +289,7 @@ describe('settings page', () => {
 
   it('renders the empty audit line', async () => {
     const { view } = renderPage('设置', { listAuditLogs: vi.fn(async () => ({ items: [], total: 0 })) })
-    await waitFor(() => expect(view.getByRole('dialog').textContent).toContain('暂无审计记录。'))
+    await waitFor(() => { expect(view.getByRole('dialog').textContent).toContain('暂无审计记录。') })
   })
 })
 

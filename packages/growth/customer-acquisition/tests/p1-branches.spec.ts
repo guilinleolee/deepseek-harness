@@ -288,8 +288,8 @@ describe('extract and export boundary branches', () => {
       await p1.ledger.applyIntent(rich.id, 'high')
       const bare = await p1.ledger.createLead({ company_name: '空列公司' }, FULL_OPERATOR, 'agent')
       const markdown = renderLeadExport('markdown', [
-        await p1.ledger.getLead(rich.id, FULL_OPERATOR),
-        await p1.ledger.getLead(bare.id, FULL_OPERATOR),
+        p1.ledger.getLead(rich.id, FULL_OPERATOR),
+        p1.ledger.getLead(bare.id, FULL_OPERATOR),
       ])
       expect(markdown).toContain('| a@b.c |')
       expect(markdown).toContain('decision_maker')
@@ -459,7 +459,7 @@ describe('second-round branch fills', () => {
   it('export renders the empty owner cell of a pool lead', async () => {
     const lead = await p1.ledger.createLead({ company_name: '公海导出公司' }, FULL_OPERATOR, 'agent')
     await p1.ledger.transferLead(lead.id, undefined, FULL_OPERATOR, 'agent')
-    const markdown = renderLeadExport('markdown', [await p1.ledger.getLead(lead.id, FULL_OPERATOR)])
+    const markdown = renderLeadExport('markdown', [p1.ledger.getLead(lead.id, FULL_OPERATOR)])
     const ownerRow = markdown.split('\n').find(line => line.includes('公海导出公司'))
     expect(ownerRow).toBeDefined()
   })

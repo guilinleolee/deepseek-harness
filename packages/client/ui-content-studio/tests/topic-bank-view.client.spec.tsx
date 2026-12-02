@@ -13,7 +13,7 @@ import type { ContentTopicsSnapshot, TopicCategoriesSnapshot, TopicCategory, Top
 import type { TopicCollectResult } from '@deepseek-ai/dsh-content-outputs/types'
 import type { ScheduleItemInput } from '@deepseek-ai/dsh-content-schedule/types'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
-import { TopicBankView, type TopicBankGateway, type TopicBankViewProps, type TopicCategoryGateway, type TopicCollectFace } from '../src/client/TopicBankView.tsx'
+import { TopicBankView, type TopicBankGateway, type TopicBankViewProps, type TopicCategoryGateway } from '../src/client/TopicBankView.tsx'
 
 import { manualTopicInput, todayDate } from '../src/client/topic-bank.ts'
 import type { TemplateController, TemplatePickDraft, TemplatePickTarget } from '../src/client/template/template-store.ts'
@@ -167,7 +167,7 @@ function renderView(
     writeExport: props.writeExport,
     listThemes: props.listThemes,
     categoryGateway,
-    collect: props.collect as TopicCollectFace['collect'],
+    collect: props.collect,
   }
 }
 
@@ -602,12 +602,9 @@ describe('TopicBankView selection categories', () => {
       expect(collect).toHaveBeenCalledWith(expect.objectContaining({ keywords: ['AI 编程', 'Copilot'], feedUrls: [] }))
     })
     await waitFor(() => {
-      expect(bank.put).toHaveBeenCalledWith(expect.objectContaining({
-        title: '收集题',
-        status: 'idea',
-        tags: ['AI 编程'],
-        source: expect.objectContaining({ type: 'keyword', url: 'https://weibo.example/9' }),
-      }))
+      const write = vi.mocked(bank.put).mock.calls[0]?.[0]
+      expect(write).toMatchObject({ title: '收集题', status: 'idea', tags: ['AI 编程'] })
+      expect(write?.source).toMatchObject({ type: 'keyword', url: 'https://weibo.example/9' })
     })
     await waitFor(() => {
       expect(screen.getByText(en['topicBank.categories.notice.collected'].replace('{n}', '1'))).toBeTruthy()

@@ -91,31 +91,31 @@ describe('validateGridSpec', () => {
   const valid: GridSpec = { fast: { min: 5, max: 20, step: 5 }, slow: { min: 30, max: 60, step: 10 } }
 
   it('accepts the default spec with enough bars', () => {
-    expect(() => validateGridSpec(80, valid)).not.toThrow()
-    expect(() => validateGridSpec(250, DEFAULT_GRID_SPEC as unknown as GridSpec)).not.toThrow()
+    expect(() => { validateGridSpec(80, valid) }).not.toThrow()
+    expect(() => { validateGridSpec(250, DEFAULT_GRID_SPEC) }).not.toThrow()
   })
 
   it('rejects non-integer axes, bad steps, and inverted ranges', () => {
-    expect(() => validateGridSpec(80, { ...valid, fast: { min: 5.5, max: 20, step: 5 } })).toThrow('整数')
-    expect(() => validateGridSpec(80, { ...valid, fast: { min: 5, max: 20, step: 0 } })).toThrow('步长')
-    expect(() => validateGridSpec(80, { ...valid, slow: { min: 60, max: 30, step: 10 } })).toThrow('不能大于')
+    expect(() => { validateGridSpec(80, { ...valid, fast: { min: 5.5, max: 20, step: 5 } }) }).toThrow('整数')
+    expect(() => { validateGridSpec(80, { ...valid, fast: { min: 5, max: 20, step: 0 } }) }).toThrow('步长')
+    expect(() => { validateGridSpec(80, { ...valid, slow: { min: 60, max: 30, step: 10 } }) }).toThrow('不能大于')
   })
 
   it('rejects axes outside the window bounds', () => {
-    expect(() => validateGridSpec(80, { ...valid, fast: { min: 1, max: 20, step: 5 } })).toThrow('2-120')
-    expect(() => validateGridSpec(300, { ...valid, slow: { min: 30, max: 251, step: 10 } })).toThrow('3-250')
+    expect(() => { validateGridSpec(80, { ...valid, fast: { min: 1, max: 20, step: 5 } }) }).toThrow('2-120')
+    expect(() => { validateGridSpec(300, { ...valid, slow: { min: 30, max: 251, step: 10 } }) }).toThrow('3-250')
   })
 
   it('rejects a fast range that touches the slow range', () => {
-    expect(() => validateGridSpec(80, { ...valid, slow: { min: 20, max: 60, step: 10 } })).toThrow('必须小于慢线整段范围')
+    expect(() => { validateGridSpec(80, { ...valid, slow: { min: 20, max: 60, step: 10 } }) }).toThrow('必须小于慢线整段范围')
   })
 
   it('rejects grids over the combination cap and bars that miss the widest slow window', () => {
-    expect(() => validateGridSpec(1500, {
+    expect(() => { validateGridSpec(1500, {
       fast: { min: 2, max: 60, step: 1 },
       slow: { min: 61, max: 250, step: 1 },
-    })).toThrow(`超过上限 ${String(GRID_COMBO_HARD_LIMIT)}`)
-    expect(() => validateGridSpec(50, valid)).toThrow('至少覆盖最宽慢线窗口')
+    }) }).toThrow(`超过上限 ${String(GRID_COMBO_HARD_LIMIT)}`)
+    expect(() => { validateGridSpec(50, valid) }).toThrow('至少覆盖最宽慢线窗口')
   })
 })
 
@@ -264,11 +264,10 @@ describe('quant_optimize_params', () => {
     expect(outcome.result).toContain('# 参数寻优报告：000001')
     expect(outcome.detail).toContain('SMA(')
     // One kernel fetch and exactly one grid request — the grid is one process.
-    const ops = (kernel.request as ReturnType<typeof vi.fn>).mock.calls.map(call => call[0])
-    expect(ops).toEqual(['get_kline', 'backtest_grid'])
-    expect((kernel.request as ReturnType<typeof vi.fn>).mock.calls[1]?.[1]).toMatchObject({
-      combos: expect.arrayContaining([{ fast: 5, slow: 30 }, { fast: 20, slow: 60 }]),
-    })
+    const calls: unknown[][] = (kernel.request as ReturnType<typeof vi.fn>).mock.calls
+    expect(calls.map(call => String(call[0]))).toEqual(['get_kline', 'backtest_grid'])
+    const grid = calls[1]?.[1] as { combos: { fast: number; slow: number }[] }
+    expect(grid.combos).toEqual(expect.arrayContaining([{ fast: 5, slow: 30 }, { fast: 20, slow: 60 }]))
   })
 
   it('resolves caller axes, ranking metric, and top N', async () => {
@@ -288,13 +287,13 @@ describe('quant_optimize_params', () => {
 
   it('settles as killed after cancel aborts the in-flight work', async () => {
     const jobs = fakeJobs()
-    const kernel = kernelByOp(() => new Promise(() => {})) as unknown as QuantKernelClient
+    const kernel = kernelByOp(() => new Promise(() => {}))
     kernel.request = vi.fn(async (_op: string, _params: Record<string, unknown>, signal?: AbortSignal) => {
       return await new Promise((_, reject) => {
-        signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        signal?.addEventListener('abort', () => { reject(new Error('aborted')) })
       })
-    }) as never
-    const tool: ToolDefinition = optimizeParamsTool(depsWith(kernel as QuantKernelClient, () => jobs.face))
+    })
+    const tool: ToolDefinition = optimizeParamsTool(depsWith(kernel, () => jobs.face))
     const value = await tool.execute?.({ symbol: '000001', bars: 80 }, exec)
     expect((value as { data: { job_id: string } }).data.job_id).toBe('quant-optimize-1')
     const hooks = jobs.hooksOf(jobs.specs[0] as JobSpec)

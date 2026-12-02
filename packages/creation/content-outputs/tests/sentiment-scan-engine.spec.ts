@@ -19,7 +19,7 @@ const NOW = () => new Date('2026-10-22T08:00:00.000Z')
 
 function task(overrides: Partial<SentimentTaskInput> = {}): SentimentTask {
   return {
-    id: 't-1' as SentimentTask['id'],
+    id: 't-1',
     name: '品牌口碑监测',
     group: 'brand',
     enabled: true,
@@ -65,7 +65,7 @@ describe('runSentimentScan platform search', () => {
       },
       fetchWeiboComments: async (id) => {
         drilledWeibo.push(id)
-        return id === '2' ? [entry(`https://m.weibo.cn/detail/2#c1`, '这投诉太真实了', null)] : []
+        return id === '2' ? [entry('https://m.weibo.cn/detail/2#c1', '这投诉太真实了', null)] : []
       },
       fetchBiliVideos: async (term) => {
         searchedBili.push(term)
@@ -114,7 +114,7 @@ describe('runSentimentScan platform search', () => {
         searched.push(term)
         return term === '卡巴格' ? [entry('https://m.weibo.cn/detail/9', '卡巴格遭投诉', '9', 5)] : []
       },
-      fetchWeiboComments: async (id) => [entry(`https://m.weibo.cn/detail/9#c${id}`, '投诉+1', null)],
+      fetchWeiboComments: async id => [entry(`https://m.weibo.cn/detail/9#c${id}`, '投诉+1', null)],
       fetchBiliVideos: async () => [],
       fetchBiliComments: async () => [],
     }

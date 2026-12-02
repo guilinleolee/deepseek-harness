@@ -203,7 +203,7 @@ export async function generateSentimentReport(
     alertCount: Math.min(snapshot.alerts.length, SENTIMENT_REPORT_ALERT_CAP),
   }
   const template = selectReportTemplate(snapshot.alerts)
-  const generated = await Promise.all(template.map(async spec => {
+  const generated = await Promise.all(template.map(async (spec) => {
     const system = `${REPORT_PREAMBLE}\n本章节是「${spec.title}」：${spec.instruction}`
     try {
       const body = (await streamLlmText(ctx, policy, system, frame, SENTIMENT_REPORT_TIMEOUT_CODE)).trim().slice(0, SECTION_BODY_CAP)

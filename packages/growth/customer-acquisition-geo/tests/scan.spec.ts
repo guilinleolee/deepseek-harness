@@ -158,7 +158,8 @@ describe('geo scan end-to-end over the composed stack', () => {
 
       const detail = await geoReportGetTool(harness.service).execute({ report_id: improvedId }, {} as never) as GeoReportValue
       expect(detail.report.score).toBe(second.score)
-      expect(detail.report.findings[0]).toMatchObject({ id: expect.any(String), severity: expect.any(String) })
+      expect(typeof detail.report.findings[0]?.id).toBe('string')
+      expect(typeof detail.report.findings[0]?.severity).toBe('string')
 
       const compared = await geoCompareTool(harness.service).execute(
         { report_a_id: baselineId, report_b_id: improvedId },

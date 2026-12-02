@@ -108,7 +108,7 @@ export async function setupHarness(
   }
   return {
     ctx,
-    service: ctx.geoDiagnosis!,
+    service: ctx.geoDiagnosis,
     web,
     async dispose() {
       await ctx.fiber.dispose()

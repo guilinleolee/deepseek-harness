@@ -99,7 +99,7 @@ export interface CompetitorWork {
 /** One generated report as stored in the `_competitors.json` manifest. */
 export interface CompetitorReport {
   readonly id: CompetitorReportId
-  /** `account` is the single-account panorama; `compare` is the two-account face-off; `audit` is the eight-dimension account health audit. */
+  /** `account` is the single-account panorama; `compare` is the two-account face-off; `audit` is the eight-dimension health audit. */
   readonly kind: 'account' | 'compare' | 'audit'
   readonly accountIds: readonly string[]
   readonly accountNames: readonly string[]

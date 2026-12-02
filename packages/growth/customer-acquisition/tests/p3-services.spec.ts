@@ -98,8 +98,8 @@ describe('P3 nurture-copy service', () => {
   it('scope-blocks pool and other-owned leads for copy generation', async () => {
     const leadId = await scoredRetailLead(p1, '他人文案公司')
     const pooled = { ...p1.ledger.getLead(leadId, FULL_OPERATOR), owner_id: undefined }
-    expect(() =>{  assertCopyScope(pooled, OWN_OPERATOR) }).toThrow('先领取')
-    expect(() =>{  assertCopyScope(
+    expect(() => { assertCopyScope(pooled, OWN_OPERATOR) }).toThrow('先领取')
+    expect(() => { assertCopyScope(
       { ...pooled, owner_id: OWN_OPERATOR_2.userId },
       OWN_OPERATOR,
     ) }).toThrow('无权为他人线索生成文案')
@@ -231,8 +231,8 @@ describe('P3 SOP service', () => {
 
   it('scope-blocks pool and other-owned leads for task generation', () => {
     const pooled = { id: 'l1', owner_id: undefined, company_name: '公海公司' } as unknown as Parameters<typeof assertSopScope>[0]
-    expect(() =>{  assertSopScope(pooled, OWN_OPERATOR) }).toThrow('先领取')
-    expect(() =>{  assertSopScope({ ...pooled, owner_id: OWN_OPERATOR_2.userId } as unknown as Parameters<typeof assertSopScope>[0], OWN_OPERATOR) }).toThrow('无权为他人线索生成跟进任务')
+    expect(() => { assertSopScope(pooled, OWN_OPERATOR) }).toThrow('先领取')
+    expect(() => { assertSopScope({ ...pooled, owner_id: OWN_OPERATOR_2.userId }, OWN_OPERATOR) }).toThrow('无权为他人线索生成跟进任务')
   })
 })
 

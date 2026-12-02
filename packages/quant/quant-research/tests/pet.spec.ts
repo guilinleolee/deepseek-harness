@@ -141,9 +141,9 @@ describe('computeRebalanceTrades', () => {
   })
 
   it('validates the stress segment and fee rate bounds', () => {
-    expect(() => validateStressParams({ scenario: 'crash', shock: 0.1, segment: Number.NaN })).toThrow(QuantError)
-    expect(() => validateStressParams({ scenario: 'crash', shock: 0.1, segment: 0.5 })).not.toThrow()
-    expect(() => validateStressParams({ scenario: 'crash', shock: SHOCK_LIMITS.min })).not.toThrow()
+    expect(() => { validateStressParams({ scenario: 'crash', shock: 0.1, segment: Number.NaN }) }).toThrow(QuantError)
+    expect(() => { validateStressParams({ scenario: 'crash', shock: 0.1, segment: 0.5 }) }).not.toThrow()
+    expect(() => { validateStressParams({ scenario: 'crash', shock: SHOCK_LIMITS.min }) }).not.toThrow()
     expect(() => computePlan({
       cash: 0, positions: [], targets: [{ symbol: 'AAPL', weight: 0.5 }],
       prices: PRICES, feeRate: 0.06,
@@ -382,8 +382,8 @@ describe('PET tools', () => {
     expect(created).toMatchObject({ code: 0 })
     const state = await accountStateTool(deps).execute?.({ account_name: '研究一号' }, execLike())
     expect((state as { data: { equity: number } }).data.equity).toBe(1_000_000)
-    const rendered = String((accountStateTool(deps).output.render({}, state as never) as { text: string }[])[0]?.text ?? '')
-    expect(String(rendered)).toContain('模拟盘记录仅供研究参考')
+    const rendered = (accountStateTool(deps).output.render({}, state as never) as { text: string }[])[0]?.text ?? ''
+    expect(rendered).toContain('模拟盘记录仅供研究参考')
   })
 
   it('executes a rebalance after approval and records the orders', async () => {
@@ -401,8 +401,8 @@ describe('PET tools', () => {
     expect(data.executed).toHaveLength(1)
     expect(data.cash_after).toBeCloseTo(1_000_000 - 900_000 * 1.0003, 2)
     expect(approvals).toHaveLength(1)
-    const rendered = String((executeRebalanceTool(deps).output.render({}, value as never) as { text: string }[])[0]?.text ?? '')
-    expect(String(rendered)).toContain('模拟成交 1 笔')
+    const rendered = (executeRebalanceTool(deps).output.render({}, value as never) as { text: string }[])[0]?.text ?? ''
+    expect(rendered).toContain('模拟成交 1 笔')
   })
 
   it('fails loud without the approval plugin and rejects on denial', async () => {
@@ -424,7 +424,7 @@ describe('PET tools', () => {
   })
 
   it('renders the empty fallback for account envelopes', () => {
-    expect(String((accountCreateTool(petDeps(petKernel())).output.render({}, { code: 0, msg: 'ok', data: {} } as never) as { text: string }[])[0]?.text ?? ''))
+    expect((accountCreateTool(petDeps(petKernel())).output.render({}, { code: 0, msg: 'ok', data: {} }) as { text: string }[])[0]?.text ?? '')
       .toContain('账户信息为空')
   })
 })

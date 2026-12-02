@@ -257,6 +257,7 @@ describe('QuantPanel', () => {
   it('stringifies a non-Error retry rejection through the error seat', async () => {
     let message: unknown = 'storage down'
     const props = face(
+      // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- a non-Error rejection is the scenario
       () => Promise.reject(message),
       () => Promise.resolve(notesValue),
     )
@@ -369,7 +370,7 @@ describe('QuantPanel result snapshots', () => {
     const view = render(<QuantPanel {...props} />)
     act(() => { props.panel.open() })
     const dialog = await waitFor(() => view.getByRole('dialog'))
-    await waitFor(() => expect(dialog.textContent).toContain(t('panel.results.empty')))
+    await waitFor(() => { expect(dialog.textContent).toContain(t('panel.results.empty')) })
   })
 
   it('renders a snapshot card and draws the curve on expand', async () => {
@@ -379,13 +380,13 @@ describe('QuantPanel result snapshots', () => {
       () => Promise.resolve({ notes: [] }),
       undefined,
       () => Promise.resolve({ snapshots: [snapshotValue] }),
-      getEquityCurve as never,
+      getEquityCurve,
     )
     const view = render(<QuantPanel {...props} />)
     act(() => { props.panel.open() })
     const dialog = await waitFor(() => view.getByRole('dialog'))
     // Collapsed head: symbol, windows, and the headline metrics.
-    await waitFor(() => expect(dialog.textContent).toContain('000001 SMA(5/20)'))
+    await waitFor(() => { expect(dialog.textContent).toContain('000001 SMA(5/20)') })
     expect(dialog.textContent).toContain('5.00%')
     expect(dialog.textContent).toContain('3.00%')
     expect(getEquityCurve).not.toHaveBeenCalled()
@@ -394,7 +395,7 @@ describe('QuantPanel result snapshots', () => {
     const head = view.getAllByRole('button').find(button => button.textContent?.includes('SMA(5/20)'))
     expect(head).toBeDefined()
     fireEvent.click(head!)
-    await waitFor(() => expect(getEquityCurve).toHaveBeenCalledWith({ result_id: 'r-1' }))
+    await waitFor(() => { expect(getEquityCurve).toHaveBeenCalledWith({ result_id: 'r-1' }) })
     const chart = await waitFor(() => dialog.querySelector('svg[aria-label="000001 净值曲线"]'))
     expect(chart?.querySelector('polyline')).not.toBeNull()
   })
@@ -450,7 +451,7 @@ describe('QuantPanel snapshot comparison', () => {
     const view = render(<QuantPanel {...props} />)
     act(() => { props.panel.open() })
     const dialog = await waitFor(() => view.getByRole('dialog'))
-    await waitFor(() => expect(dialog.textContent).toContain('000001 SMA(5/20)'))
+    await waitFor(() => { expect(dialog.textContent).toContain('000001 SMA(5/20)') })
 
     const head = view.getAllByRole('button').find(button => button.textContent?.includes('SMA(5/20)'))
     expect(head).toBeDefined()
