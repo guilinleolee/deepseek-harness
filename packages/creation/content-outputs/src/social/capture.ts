@@ -199,10 +199,10 @@ export class SocialCaptureProcessor {
     this.maxDailyCaptures = max
   }
 
-/**
- * Per-platform availability: stored session presence plus today's capture count.
- * @returns a promise of every platform's capture status.
- */
+  /**
+   * Per-platform availability: stored session presence plus today's capture count.
+   * @returns a promise of every platform's capture status.
+   */
   async statuses(): Promise<SocialStatuses> {
     const counters = await readCounters(this.statesDir, this.deps.now?.() ?? new Date())
     const rows = await Promise.all(SOCIAL_PLATFORMS.map(async platform => ({
@@ -254,11 +254,11 @@ export class SocialCaptureProcessor {
     }
   }
 
-/**
- * Whether a login flow is currently running for the platform.
- * @param platform - the target social platform.
- * @returns whether the condition holds.
- */
+  /**
+   * Whether a login flow is currently running for the platform.
+   * @param platform - the target social platform.
+   * @returns whether the condition holds.
+   */
   loginPending(platform: SocialPlatform): boolean {
     return this.logins.has(platform)
   }
@@ -320,10 +320,10 @@ export class SocialCaptureProcessor {
     }
   }
 
-/**
- * Drop the stored session for one platform.
- * @param platform - the target social platform.
- */
+  /**
+   * Drop the stored session for one platform.
+   * @param platform - the target social platform.
+   */
   async forget(platform: SocialPlatform): Promise<void> {
     await forgetSession(this.statesDir, platform)
   }

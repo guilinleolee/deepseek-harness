@@ -156,7 +156,7 @@ export async function fetchWeiboComments(id: string, deps: SourceDeps = {}): Pro
     return comments
       .filter((comment): comment is { text: string; created_at?: string; user?: { screen_name?: string }; like_count?: number; comment_count?: number } => typeof comment.text === 'string' && comment.text.length > 0)
       .slice(0, SENTIMENT_SOURCE_PAGE_CAP)
-      .map(comment => {
+      .map((comment) => {
         const text = plainText(comment.text)
         return {
           title: text.slice(0, 200),
@@ -267,7 +267,7 @@ export async function fetchBiliVideos(keyword: string, deps: SourceDeps = {}): P
     return results
       .filter((item): item is { bvid: string; title?: string; description?: string; author?: string; pubdate?: number; play?: number; review?: number; favorites?: number } => typeof item.bvid === 'string' && item.bvid.length > 0)
       .slice(0, SENTIMENT_SOURCE_PAGE_CAP)
-      .map(item => {
+      .map((item) => {
         const title = plainText(item.title ?? '').slice(0, 200)
         return {
           title,

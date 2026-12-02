@@ -30,9 +30,12 @@ async function bench() {
     mounted.push(dispose)
     return async () => { dispose() }
   })
+  // The test context has no typert type merge, so this traced read is untyped
+  // by construction.
   ctx.provide('remote', {
     $mount,
-    get quantResearch() { return ctx.get('remote.quantResearch') as unknown },
+    // oxlint-disable-next-line typescript/no-unsafe-return -- untyped traced read, as above
+    get quantResearch() { return ctx.get('remote.quantResearch') },
   } as never)
   return { ctx, slots: ctx.get('slots') as SlotRegistry, locale, $mount, mounted }
 }
@@ -104,7 +107,8 @@ describe('ui-quant-research apply', () => {
     const $mount = vi.fn(async () => async () => { unmounted = true })
     ctx.provide('remote', {
       $mount,
-      get quantResearch() { return ctx.get('remote.quantResearch') as unknown },
+      // oxlint-disable-next-line typescript/no-unsafe-return -- untyped traced read, as in bench()
+      get quantResearch() { return ctx.get('remote.quantResearch') },
     } as never)
     const disposeNamespace = ctx.provide('remote.quantResearch', {
       listAccounts: vi.fn(async () => ({ ok: false as const, error: { code: 'DATA', message: 'boom' } })),
