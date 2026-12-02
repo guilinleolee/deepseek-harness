@@ -182,7 +182,7 @@ describe('gather feed-host allowlist', () => {
 
   it('lets a whitelisted host through and denies everything under deny-all', async () => {
     vi.stubEnv('GATHER_ALLOWED_FEED_HOSTS', 'example.com')
-    const result = await fetchFeedDocument({ url: 'https://example.com/feed' }, { fetchImpl: (async () => new Response(RSS_DOCUMENT)) as typeof fetch })
+    const result = await fetchFeedDocument({ url: 'https://example.com/feed' }, { fetchImpl: (async () => new Response(RSS_DOCUMENT)) })
     expect(result.items).toHaveLength(2)
     vi.stubEnv('GATHER_ALLOWED_FEED_HOSTS', '')
     const offline = (async () => new Response(RSS_DOCUMENT)) as typeof fetch

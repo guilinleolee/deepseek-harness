@@ -141,9 +141,9 @@ describe('computeRebalanceTrades', () => {
   })
 
   it('validates the stress segment and fee rate bounds', () => {
-    expect(() => validateStressParams({ scenario: 'crash', shock: 0.1, segment: Number.NaN })).toThrow(QuantError)
-    expect(() => validateStressParams({ scenario: 'crash', shock: 0.1, segment: 0.5 })).not.toThrow()
-    expect(() => validateStressParams({ scenario: 'crash', shock: SHOCK_LIMITS.min })).not.toThrow()
+    expect(() => { validateStressParams({ scenario: 'crash', shock: 0.1, segment: Number.NaN }) }).toThrow(QuantError)
+    expect(() => { validateStressParams({ scenario: 'crash', shock: 0.1, segment: 0.5 }) }).not.toThrow()
+    expect(() => { validateStressParams({ scenario: 'crash', shock: SHOCK_LIMITS.min }) }).not.toThrow()
     expect(() => computePlan({
       cash: 0, positions: [], targets: [{ symbol: 'AAPL', weight: 0.5 }],
       prices: PRICES, feeRate: 0.06,
@@ -424,7 +424,7 @@ describe('PET tools', () => {
   })
 
   it('renders the empty fallback for account envelopes', () => {
-    expect(String((accountCreateTool(petDeps(petKernel())).output.render({}, { code: 0, msg: 'ok', data: {} } as never) as { text: string }[])[0]?.text ?? ''))
+    expect(String((accountCreateTool(petDeps(petKernel())).output.render({}, { code: 0, msg: 'ok', data: {} }) as { text: string }[])[0]?.text ?? ''))
       .toContain('账户信息为空')
   })
 })

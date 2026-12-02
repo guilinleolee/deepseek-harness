@@ -72,7 +72,7 @@ function contentStub(overrides: Record<string, unknown> = {}): NurtureContentSer
     }],
     deleteTemplate: async () => undefined,
     ...overrides,
-  } as never as NurtureContentService
+  } as never
 }
 
 function sopStub(overrides: Record<string, unknown> = {}): SopService {
@@ -93,7 +93,7 @@ function sopStub(overrides: Record<string, unknown> = {}): SopService {
     }),
     updateTask: async () => ({ id: 'task1', status: 'done', planned_at: 2 }),
     ...overrides,
-  } as never as SopService
+  } as never
 }
 
 describe('lead_manage', () => {
@@ -136,7 +136,7 @@ describe('lead_manage', () => {
       status: 'active', owner_id: 'local-default', tags: [], created_at: 1, updated_at: 3,
     }))
     const tool = leadManageTool({ ledger: ledgerStub({ updateLead }), permission: permissionStub() })
-    await tool.execute({ action: 'update', lead_id: 'l1', opportunity_stage: 'contacted', action_extra: 'x' } as never, EXEC)
+    await tool.execute({ action: 'update', lead_id: 'l1', opportunity_stage: 'contacted', action_extra: 'x' }, EXEC)
     expect(updateLead).toHaveBeenCalledWith(
       'l1',
       { opportunity_stage: 'contacted' },
@@ -166,7 +166,7 @@ describe('lead_manage', () => {
   it('list forwards only the declared filters and paging', async () => {
     const listLeads = vi.fn(() => ({ items: [], total: 4 }))
     const tool = leadManageTool({ ledger: ledgerStub({ listLeads }), permission: permissionStub() })
-    const value = await tool.execute({ action: 'list', status: 'recycled', q: '甲', limit: 5, action_extra: 'y' } as never, EXEC) as { total: number }
+    const value = await tool.execute({ action: 'list', status: 'recycled', q: '甲', limit: 5, action_extra: 'y' }, EXEC) as { total: number }
     expect(value.total).toBe(4)
     expect(listLeads).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'recycled', q: '甲', limit: 5 }),

@@ -336,7 +336,7 @@ describe('quant_assess_risk', () => {
       code: 0,
       msg: 'ok',
       data: { symbol: '000001', var: 0.02, cvar: 0.03 },
-    } as never))
+    }))
     expect(rendered).toContain('置信度 ?')
     expect(rendered).toContain('样本 ? 个')
     expect(rendered).toContain('年化波动率 0.00%')
@@ -344,9 +344,9 @@ describe('quant_assess_risk', () => {
 
   it('renders the empty fallback and the call card', () => {
     const definition = tool()
-    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} } as never)))
+    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} })))
       .toContain('风险评估为空')
-    expect(definition.presentCall?.({ symbol: '600000' } as never))
+    expect(definition.presentCall?.({ symbol: '600000' }))
       .toEqual({ card: 'generic', title: '风险评估：600000' })
   })
 })
@@ -407,16 +407,16 @@ describe('quant_stress_test', () => {
         baseline: { total_return: 0.05, max_drawdown: 0.1, sharpe: 1.2 },
         stressed: { total_return: -0.2, max_drawdown: 0.4, sharpe: -0.5 },
       },
-    } as never))
+    }))
     expect(rendered).toContain('压力测试（?')
     expect(rendered).toContain('冲击 0.00%')
   })
 
   it('renders the empty fallback and the call card', () => {
     const definition = tool()
-    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} } as never)))
+    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} })))
       .toContain('压力测试结果为空')
-    expect(definition.presentCall?.({ symbol: '600000', scenario: 'crash' } as never))
+    expect(definition.presentCall?.({ symbol: '600000', scenario: 'crash' }))
       .toEqual({ card: 'generic', title: '压力测试：600000 crash' })
   })
 })
@@ -448,18 +448,18 @@ describe('PET tool renders', () => {
     const icFail = await icTool.execute?.({ symbol: '!!', factor: 'momentum' }, execWith())
     expect(textOf(icTool.output.render({}, icFail as never))).toContain('请求失败')
     // 空数据 fallback
-    expect(textOf(factorTool.output.render({}, { code: 0, msg: 'ok', data: {} } as never))).toContain('因子数据为空')
-    expect(textOf(icTool.output.render({}, { code: 0, msg: 'ok', data: {} } as never))).toContain('IC 分析结果为空')
+    expect(textOf(factorTool.output.render({}, { code: 0, msg: 'ok', data: {} }))).toContain('因子数据为空')
+    expect(textOf(icTool.output.render({}, { code: 0, msg: 'ok', data: {} }))).toContain('IC 分析结果为空')
     // optional fields（window 为 null、ic_ir 为 null、缺 factor）
     const noWindow = textOf(factorTool.output.render({}, {
       code: 0, msg: 'ok',
       data: { symbol: 'x', factor: 'momentum', count: 1, values: [{ date: 'd', value: 0.5 }] },
-    } as never))
+    }))
     expect(noWindow).not.toContain('窗口')
     const noIR = textOf(icTool.output.render({}, {
       code: 0, msg: 'ok',
       data: { symbol: 'x', factor: 'momentum', mean_ic: 0.05, ic_ir: null, period_count: 0, recent_ics: [] },
-    } as never))
+    }))
     expect(noIR).toContain('N/A')
   })
 
@@ -472,10 +472,10 @@ describe('PET tool renders', () => {
     ]) {
       expect(textOf(render({}, failure as never))).toContain('请求失败')
     }
-    const empty = accountCreateTool(petDepsLocal()).output.render({}, { code: 0, msg: 'ok', data: {} } as never)
+    const empty = accountCreateTool(petDepsLocal()).output.render({}, { code: 0, msg: 'ok', data: {} })
     expect(textOf(empty)).toContain('账户信息为空')
     const emptyRebalance = executeRebalanceTool(petDepsLocal()).output.render(
-      {}, { code: 0, msg: 'ok', data: {} } as never,
+      {}, { code: 0, msg: 'ok', data: {} },
     )
     expect(textOf(emptyRebalance)).toContain('调仓结果为空')
 
@@ -489,7 +489,7 @@ describe('PET tool renders', () => {
         equity: 1500,
       },
     }
-    const stateText = textOf(stateRender({}, fullState as never))
+    const stateText = textOf(stateRender({}, fullState))
     expect(stateText).toContain('000001')
     expect(stateText).toContain('总权益 1500')
 
@@ -504,7 +504,7 @@ describe('PET tool renders', () => {
         ],
         cash_after: 499.67,
       },
-    } as never))
+    }))
     expect(rebalanceText).toContain('卖出 000001')
     expect(rebalanceText).toContain('买入 AAPL')
     expect(rebalanceText).toContain('现金余额 499.67')
@@ -530,19 +530,19 @@ describe('PET tool renders', () => {
   })
 
   it('presents all three PET tools from args alone', () => {
-    expect(accountCreateTool(petDepsLocal()).presentCall?.({ name: 'x' } as never))
+    expect(accountCreateTool(petDepsLocal()).presentCall?.({ name: 'x' }))
       .toEqual({ card: 'generic', title: '创建虚拟账户：x' })
-    expect(accountStateTool(petDepsLocal()).presentCall?.({ account_name: 'x' } as never))
+    expect(accountStateTool(petDepsLocal()).presentCall?.({ account_name: 'x' }))
       .toEqual({ card: 'generic', title: '查询账户：x' })
-    expect(accountStateTool(petDepsLocal()).presentCall?.({ account_id: 'a-1' } as never))
+    expect(accountStateTool(petDepsLocal()).presentCall?.({ account_id: 'a-1' }))
       .toEqual({ card: 'generic', title: '查询账户：a-1' })
     expect(executeRebalanceTool(petDepsLocal()).presentCall?.(
-      { account_name: 'x', targets: [{ symbol: '000001', weight: 0.5 }] } as never,
+      { account_name: 'x', targets: [{ symbol: '000001', weight: 0.5 }] },
     )).toEqual({ card: 'generic', title: '调仓审核：x' })
   })
 
   it('presents the state tool without any args (all defaults)', () => {
-    const card = accountStateTool(petDepsLocal()).presentCall?.({} as never)
+    const card = accountStateTool(petDepsLocal()).presentCall?.({})
     expect(card).toEqual({ card: 'generic', title: '查询账户：?' })
   })
 
@@ -554,7 +554,7 @@ describe('PET tool renders', () => {
         account_name: 'x',
         executed: [{ symbol: '000001', side: 'sell', shares: 10, price: 10, fee: 0.3 }],
       },
-    } as never))
+    }))
     expect(rendered).toContain('现金余额 ?')
   })
 
@@ -587,11 +587,11 @@ describe('quant_compute_factor', () => {
 
   it('renders the empty fallback', () => {
     const definition = tool()
-    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} } as never))).toContain('因子数据为空')
+    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} }))).toContain('因子数据为空')
   })
 
   it('presents the call card', () => {
-    expect(tool().presentCall?.({ symbol: 'x', factor: 'momentum' } as never))
+    expect(tool().presentCall?.({ symbol: 'x', factor: 'momentum' }))
       .toEqual({ card: 'generic', title: '计算因子：x momentum' })
   })
 })
@@ -612,9 +612,9 @@ describe('quant_factor_ic', () => {
 
   it('renders the empty fallback and call card', () => {
     const definition = tool()
-    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} } as never)))
+    expect(textOf(definition.output.render({}, { code: 0, msg: 'ok', data: {} })))
       .toContain('IC 分析结果为空')
-    expect(definition.presentCall?.({ symbol: 'x', factor: 'momentum' } as never))
+    expect(definition.presentCall?.({ symbol: 'x', factor: 'momentum' }))
       .toEqual({ card: 'generic', title: 'IC 分析：x momentum' })
   })
 })

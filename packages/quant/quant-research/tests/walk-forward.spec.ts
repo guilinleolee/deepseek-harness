@@ -43,7 +43,7 @@ const combo = (fast: number, slow: number, totalReturn: number, sharpe: number, 
     sharpe,
     win_rate: 0.5,
     trade_count: 2,
-  } as BacktestMetrics,
+  },
 })
 
 const metrics = (totalReturn: number, sharpe: number, drawdown: number): BacktestMetrics => ({
@@ -90,23 +90,23 @@ describe('splitBars', () => {
 
 describe('validateWalkForwardParams', () => {
   it('accepts a valid spec and ratio with enough bars on both legs', () => {
-    expect(() => validateWalkForwardParams(250, SPEC, 0.7)).not.toThrow()
-    expect(() => validateWalkForwardParams(250, DEFAULT_GRID_SPEC as unknown as GridSpec, 0.5)).not.toThrow()
+    expect(() => { validateWalkForwardParams(250, SPEC, 0.7) }).not.toThrow()
+    expect(() => { validateWalkForwardParams(250, DEFAULT_GRID_SPEC, 0.5) }).not.toThrow()
   })
 
   it('rejects ratios outside the hard bounds', () => {
-    expect(() => validateWalkForwardParams(120, SPEC, 0.4)).toThrow('train_ratio')
-    expect(() => validateWalkForwardParams(120, SPEC, 0.95)).toThrow('train_ratio')
-    expect(() => validateWalkForwardParams(120, SPEC, Number.NaN)).toThrow('train_ratio')
+    expect(() => { validateWalkForwardParams(120, SPEC, 0.4) }).toThrow('train_ratio')
+    expect(() => { validateWalkForwardParams(120, SPEC, 0.95) }).toThrow('train_ratio')
+    expect(() => { validateWalkForwardParams(120, SPEC, Number.NaN) }).toThrow('train_ratio')
   })
 
   it('rejects when the test leg cannot cover the widest slow window', () => {
     // train 0.9 of 80 = 72, test = 8, but slow.max = 60 → need ≥ 61.
-    expect(() => validateWalkForwardParams(80, SPEC, 0.9)).toThrow('测试段长度')
+    expect(() => { validateWalkForwardParams(80, SPEC, 0.9) }).toThrow('测试段长度')
   })
 
   it('rejects grid-spec invariants through the delegate', () => {
-    expect(() => validateWalkForwardParams(250, { ...SPEC, fast: { min: 1, max: 20, step: 5 } }, 0.7)).toThrow('2-120')
+    expect(() => { validateWalkForwardParams(250, { ...SPEC, fast: { min: 1, max: 20, step: 5 } }, 0.7) }).toThrow('2-120')
   })
 })
 
@@ -364,13 +364,13 @@ describe('quant_walk_forward', () => {
 
   it('settles as killed after cancel aborts the in-flight work', async () => {
     const jobs = fakeJobs()
-    const kernel = kernelByOp(() => new Promise(() => {})) as unknown as QuantKernelClient
+    const kernel = kernelByOp(() => new Promise(() => {}))
     kernel.request = vi.fn(async (_op: string, _params: Record<string, unknown>, signal?: AbortSignal) => {
       return await new Promise((_, reject) => {
-        signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        signal?.addEventListener('abort', () => { reject(new Error('aborted')) })
       })
-    }) as never
-    const tool: ToolDefinition = walkForwardTool(depsWith(kernel as QuantKernelClient, () => jobs.face))
+    })
+    const tool: ToolDefinition = walkForwardTool(depsWith(kernel, () => jobs.face))
     const value = await tool.execute?.({ symbol: '000001', bars: 250 }, exec)
     expect((value as { data: { job_id: string } }).data.job_id).toBe('quant-walk-forward-1')
     const hooks = jobs.hooksOf(jobs.specs[0] as JobSpec)
@@ -424,16 +424,16 @@ describe('splitRollingWindows', () => {
 
 describe('validateRollingParams', () => {
   it('enforces the window bounds', () => {
-    expect(() => validateRollingParams(1500, SPEC, 1)).toThrow('windows')
-    expect(() => validateRollingParams(1500, SPEC, 11)).toThrow('windows')
-    expect(() => validateRollingParams(1500, SPEC, Number.NaN)).toThrow('windows')
-    expect(() => validateRollingParams(1500, SPEC, 2)).not.toThrow()
+    expect(() => { validateRollingParams(1500, SPEC, 1) }).toThrow('windows')
+    expect(() => { validateRollingParams(1500, SPEC, 11) }).toThrow('windows')
+    expect(() => { validateRollingParams(1500, SPEC, Number.NaN) }).toThrow('windows')
+    expect(() => { validateRollingParams(1500, SPEC, 2) }).not.toThrow()
   })
 
   it('rejects segments too short for the widest slow window', () => {
     // 300 bars / (4+1) = 60 segments, slow.max = 60 → need ≥ 61.
-    expect(() => validateRollingParams(300, SPEC, 4)).toThrow('每段长度')
-    expect(() => validateRollingParams(305, SPEC, 4)).not.toThrow()
+    expect(() => { validateRollingParams(300, SPEC, 4) }).toThrow('每段长度')
+    expect(() => { validateRollingParams(305, SPEC, 4) }).not.toThrow()
   })
 })
 
@@ -513,15 +513,15 @@ describe('splitAnchoredWindows', () => {
 
 describe('validateAnchoredParams', () => {
   it('enforces the anchor bounds and the slow-window coverage', () => {
-    expect(() => validateAnchoredParams(1500, SPEC, 2, 29)).toThrow('anchor')
-    expect(() => validateAnchoredParams(1500, SPEC, 2, 1001)).toThrow('anchor')
-    expect(() => validateAnchoredParams(1500, SPEC, 11, 100)).toThrow('windows')
+    expect(() => { validateAnchoredParams(1500, SPEC, 2, 29) }).toThrow('anchor')
+    expect(() => { validateAnchoredParams(1500, SPEC, 2, 1001) }).toThrow('anchor')
+    expect(() => { validateAnchoredParams(1500, SPEC, 11, 100) }).toThrow('windows')
     // slow.max = 60 → anchor must be ≥ 61.
-    expect(() => validateAnchoredParams(1500, SPEC, 2, 60)).toThrow('锚定训练窗')
+    expect(() => { validateAnchoredParams(1500, SPEC, 2, 60) }).toThrow('锚定训练窗')
     // (500 - 100) / 2 = 200 segments — fine.
-    expect(() => validateAnchoredParams(500, SPEC, 2, 100)).not.toThrow()
+    expect(() => { validateAnchoredParams(500, SPEC, 2, 100) }).not.toThrow()
     // (150 - 100) / 2 = 25 segments < 61 — too short.
-    expect(() => validateAnchoredParams(150, SPEC, 2, 100)).toThrow('每段长度')
+    expect(() => { validateAnchoredParams(150, SPEC, 2, 100) }).toThrow('每段长度')
   })
 })
 
