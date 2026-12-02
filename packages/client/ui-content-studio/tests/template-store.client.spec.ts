@@ -240,10 +240,11 @@ describe('import and export', () => {
     // oxlint-disable-next-line typescript/no-deprecated -- jsdom download shim
     const createOriginal = document.createElement.bind(document)
     const clicks: string[] = []
-    // oxlint-disable-next-line typescript/no-deprecated -- jsdom download shim
-    document.createElement = ((tag: string) => {
+    // oxlint-disable-next-line typescript/no-deprecated -- jsdom download shim, over the deprecated DOM type
+    document.createElement = ((tag: string): HTMLElement => {
       if (tag === 'a') return { click: () => { clicks.push('download') }, href: '', download: '' } as unknown as HTMLAnchorElement
       return createOriginal(tag)
+    // oxlint-disable-next-line typescript/no-deprecated -- the shim must match the DOM signature it replaces
     }) as typeof document.createElement
     window.URL.createObjectURL = vi.fn(() => 'blob:test')
     window.URL.revokeObjectURL = vi.fn()

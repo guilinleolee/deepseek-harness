@@ -257,6 +257,7 @@ describe('QuantPanel', () => {
   it('stringifies a non-Error retry rejection through the error seat', async () => {
     let message: unknown = 'storage down'
     const props = face(
+      // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- a non-Error rejection is the scenario
       () => Promise.reject(message),
       () => Promise.resolve(notesValue),
     )
