@@ -264,11 +264,10 @@ describe('quant_optimize_params', () => {
     expect(outcome.result).toContain('# 参数寻优报告：000001')
     expect(outcome.detail).toContain('SMA(')
     // One kernel fetch and exactly one grid request — the grid is one process.
-    const ops = (kernel.request as ReturnType<typeof vi.fn>).mock.calls.map(call => call[0])
-    expect(ops).toEqual(['get_kline', 'backtest_grid'])
-    expect((kernel.request as ReturnType<typeof vi.fn>).mock.calls[1]?.[1]).toMatchObject({
-      combos: expect.arrayContaining([{ fast: 5, slow: 30 }, { fast: 20, slow: 60 }]),
-    })
+    const calls: unknown[][] = (kernel.request as ReturnType<typeof vi.fn>).mock.calls
+    expect(calls.map(call => String(call[0]))).toEqual(['get_kline', 'backtest_grid'])
+    const grid = calls[1]?.[1] as { combos: { fast: number; slow: number }[] }
+    expect(grid.combos).toEqual(expect.arrayContaining([{ fast: 5, slow: 30 }, { fast: 20, slow: 60 }]))
   })
 
   it('resolves caller axes, ranking metric, and top N', async () => {

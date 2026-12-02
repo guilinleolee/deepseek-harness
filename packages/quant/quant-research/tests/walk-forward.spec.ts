@@ -161,7 +161,8 @@ describe('runWalkForward', () => {
     expect(result.trainResults).toHaveLength(2)
     expect(result.ranked[0]?.fast).toBe(5) // sharpe 1.2 > 0.8
     expect(result.testReport).toEqual(testReport)
-    const ops = (kernel.request as ReturnType<typeof vi.fn>).mock.calls.map(call => call[0])
+    const calls: unknown[][] = (kernel.request as ReturnType<typeof vi.fn>).mock.calls
+    const ops = calls.map(call => String(call[0]))
     expect(ops).toEqual(['backtest_grid', 'backtest'])
     const testParams = (kernel.request as ReturnType<typeof vi.fn>).mock.calls[1]?.[1] as Record<string, unknown>
     expect(testParams).toMatchObject({ fast: 5, slow: 30, initial_cash: 1_000_000, fee_rate: 0.0003 })
@@ -271,7 +272,8 @@ describe('quant_walk_forward rolling', () => {
     expect(outcome.result).toContain('# 滚动 Walk-forward 验证报告：000001')
     expect(outcome.detail).toContain('2 窗聚合')
     // One kline fetch, then one grid + one backtest per window.
-    const ops = (kernel.request as ReturnType<typeof vi.fn>).mock.calls.map(call => call[0])
+    const calls: unknown[][] = (kernel.request as ReturnType<typeof vi.fn>).mock.calls
+    const ops = calls.map(call => String(call[0]))
     expect(ops).toEqual(['get_kline', 'backtest_grid', 'backtest', 'backtest_grid', 'backtest'])
     // Each window's out-of-sample report is persisted as one snapshot.
     expect(deps.store.size).toBe(2)
@@ -341,7 +343,8 @@ describe('quant_walk_forward', () => {
     expect(outcome.status).toBe('completed')
     expect(outcome.result).toContain('# Walk-forward 验证报告：000001')
     expect(outcome.detail).toContain('SMA(')
-    const ops = (kernel.request as ReturnType<typeof vi.fn>).mock.calls.map(call => call[0])
+    const calls: unknown[][] = (kernel.request as ReturnType<typeof vi.fn>).mock.calls
+    const ops = calls.map(call => String(call[0]))
     expect(ops).toEqual(['get_kline', 'backtest_grid', 'backtest'])
   })
 
@@ -463,7 +466,8 @@ describe('runRollingWalkForward', () => {
     expect(results.every(r => r.best.fast === 5)).toBe(true)
     expect(results[0]?.returnGap).toBeCloseTo(0.1 - 0.2, 10)
     expect(results[1]?.sharpeGap).toBeCloseTo(0.6 - 1.0, 10)
-    const ops = (kernel.request as ReturnType<typeof vi.fn>).mock.calls.map(call => call[0])
+    const calls: unknown[][] = (kernel.request as ReturnType<typeof vi.fn>).mock.calls
+    const ops = calls.map(call => String(call[0]))
     // One grid + one backtest per window; the caller supplies bars directly, so no kline fetch.
     expect(ops).toEqual(['backtest_grid', 'backtest', 'backtest_grid', 'backtest'])
   })
