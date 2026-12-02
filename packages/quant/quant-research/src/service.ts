@@ -84,6 +84,7 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every account summary, sorted by name.
    */
   @Remote('listAccounts')
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
   async listAccountsRemote(): Promise<AccountListValue> {
     const domain = this.requireDomain()
     const accounts: AccountSummaryValue[] = []
@@ -99,6 +100,7 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns the account's wire summary; rejects when neither id nor name matches.
    */
   @Remote('getAccountState')
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
   async getAccountStateRemote(ref: AccountRef): Promise<AccountSummaryValue> {
     const domain = this.requireDomain()
     const table = domain.table('accounts')
@@ -122,6 +124,7 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every note summary, newest first.
    */
   @Remote('listNotes')
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
   async listNotesRemote(): Promise<NoteListValue> {
     const domain = this.requireDomain()
     const notes: NoteSummaryValue[] = []
@@ -136,6 +139,7 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns every snapshot summary, newest first.
    */
   @Remote('listResultSnapshots')
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
   async listResultSnapshotsRemote(): Promise<SnapshotListValue> {
     const domain = this.requireDomain()
     const snapshots: ResultSnapshotSummaryValue[] = []
@@ -151,6 +155,7 @@ export class QuantResearchService extends TypertRemoteService {
    * @returns the snapshot's equity curve; rejects for an unknown id.
    */
   @Remote('getEquityCurve')
+  // oxlint-disable-next-line typescript/require-await -- an unknown id must reject, not throw synchronously
   async getEquityCurveRemote(ref: { result_id: string }): Promise<EquityCurveValue> {
     const domain = this.requireDomain()
     const snapshot = domain.table('result_snapshots').get(ResultSnapshotId(ref.result_id))

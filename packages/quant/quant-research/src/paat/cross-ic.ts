@@ -338,7 +338,7 @@ export async function runCrossSectionICKernel(
     horizon,
     ...(window === undefined ? {} : { window }),
   }, signal)
-  if (payload === null || typeof payload !== 'object' || !('points' in payload) || !Array.isArray((payload as { points: unknown }).points)) {
+  if (payload === null || typeof payload !== 'object' || !('points' in payload) || !Array.isArray((payload as { points?: unknown }).points)) {
     throw new QuantError('DATA', 'cross_section_ic 返回的数据形状不正确')
   }
   return payload as never

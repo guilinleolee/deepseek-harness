@@ -184,7 +184,7 @@ export function inspectGridCaps(args: RawArgs): ComplianceVerdict {
   for (const axisName of ['fast', 'slow'] as const) {
     const bounds = axisName === 'fast' ? FAST_WINDOW_LIMITS : SLOW_WINDOW_LIMITS
     for (const field of ['min', 'max', 'step'] as const) {
-      const key = `${axisName}_${field}` as keyof typeof resolved
+      const key: keyof typeof resolved = `${axisName}_${field}`
       const raw = record[key]
       if (raw === undefined) continue
       if (typeof raw !== 'number' || !Number.isSafeInteger(raw)) {
@@ -252,7 +252,7 @@ export function inspectCrossPanelCaps(args: RawArgs): ComplianceVerdict {
   const record = args as Record<string, unknown>
   const symbols = record['symbols']
   if (!Array.isArray(symbols) || symbols.length < PANEL_SIZE_LIMITS.min || symbols.length > PANEL_SIZE_LIMITS.max
-    || symbols.some(symbol => typeof symbol !== 'string' || (symbol as string).length === 0)) {
+    || symbols.some(symbol => typeof symbol !== 'string' || symbol.length === 0)) {
     return {
       kind: 'deny',
       reason: `symbols 必须是 ${String(PANEL_SIZE_LIMITS.min)}-${String(PANEL_SIZE_LIMITS.max)} 只标的的数组（合规硬上限）`,

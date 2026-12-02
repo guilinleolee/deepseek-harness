@@ -78,9 +78,9 @@ export function QuantPanel({
     setAccounts(undefined)
     setNotes(undefined)
     setSnapshots(undefined)
-    listAccounts().then(value => setAccounts(value.accounts)).catch(fail)
-    listNotes().then(value => setNotes(value.notes)).catch(fail)
-    listResultSnapshots().then(value => setSnapshots(value.snapshots)).catch(fail)
+    listAccounts().then((value) => { setAccounts(value.accounts) }).catch(fail)
+    listNotes().then((value) => { setNotes(value.notes) }).catch(fail)
+    listResultSnapshots().then((value) => { setSnapshots(value.snapshots) }).catch(fail)
   }
   return (
     <div className={css.overlay} role="dialog" aria-label={t('panel.title')}>
@@ -161,7 +161,7 @@ function AccountCard({ account, getAccountState, t }: AccountCardProps) {
     setExpanded(next)
     if (next && detail === undefined) {
       getAccountState({ account_id: account.account_id })
-        .then(value => setDetail(value))
+        .then((value) => { setDetail(value) })
         .catch(() => { /* the headline already renders; the detail stays collapsed */ })
     }
   }
@@ -213,7 +213,7 @@ function SnapshotCard({ snapshot, snapshots, getEquityCurve, t }: SnapshotCardPr
     setExpanded(next)
     if (next && curve === undefined) {
       getEquityCurve({ result_id: snapshot.result_id })
-        .then(value => setCurve(value))
+        .then((value) => { setCurve(value) })
         .catch(() => { /* the headline already renders; the curve stays collapsed */ })
     }
   }
@@ -222,7 +222,7 @@ function SnapshotCard({ snapshot, snapshots, getEquityCurve, t }: SnapshotCardPr
     setOtherCurve(undefined)
     if (id !== '') {
       getEquityCurve({ result_id: id })
-        .then(value => setOtherCurve(value))
+        .then((value) => { setOtherCurve(value) })
         .catch(() => { /* the primary curve already renders; the comparison simply stays unselected */ })
     }
   }

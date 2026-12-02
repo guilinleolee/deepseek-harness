@@ -31,7 +31,6 @@ import {
 import {
   computeFactor, DEFAULT_FACTOR_WINDOWS, FACTOR_NAMES,
 } from './paat/factors.ts'
-import type { FactorName } from './paat/factors.ts'
 import { informationRatio, rollingIC } from './paat/ic.ts'
 import {
   applyTrades, createAccount, requireAccount,
@@ -55,7 +54,7 @@ import {
   DEFAULT_RANK_METRIC, TOP_N_LIMITS, axisLength, formatOptimizationSummary,
   rankGridResults, runBacktestGrid, validateGridSpec,
 } from './pcpt/optimize.ts'
-import type { GridSpec, RankMetric } from './pcpt/optimize.ts'
+import type { GridSpec } from './pcpt/optimize.ts'
 import {
   ANCHOR_LIMITS, ROLLING_WINDOWS_LIMITS, TRAIN_RATIO_LIMITS, formatRollingWalkForwardSummary,
   formatWalkForwardSummary, runRollingWalkForward, runWalkForward, splitAnchoredWindows, splitBars,
@@ -323,10 +322,10 @@ function renderBacktest(value: unknown): { type: 'text'; text: string }[] {
  * returns the friendly error envelope.
  * @param op - the kernel operation the body drives (for the fault event).
  * @param exec - the tool execution carrying the agent, when any.
- * @param run - the body's async work.
+ * @param run - the body's work; a synchronous body is awaited as its own value.
  * @returns the success or failure envelope.
  */
-async function envelopeFrom(op: string, exec: ToolExecution, run: () => Promise<unknown>): Promise<QuantEnvelope<unknown>> {
+async function envelopeFrom(op: string, exec: ToolExecution, run: () => unknown): Promise<QuantEnvelope<unknown>> {
   try {
     return okEnvelope(await run())
   } catch (error: unknown) {
@@ -528,7 +527,7 @@ export function getKlineTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderKline(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `获取K线：${args.symbol}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('get_kline', exec, async () => {
         const series = await fetchKline(deps.kernel, deps.breaker, {
           source: deps.config.dataSource,
@@ -571,7 +570,7 @@ export function computeIndicatorTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderIndicator(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `计算指标：${args.symbol} ${args.indicator}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('get_kline', exec, async () => {
         const series = await fetchKline(deps.kernel, deps.breaker, {
           source: deps.config.dataSource,
@@ -679,7 +678,7 @@ export function runBacktestTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderBacktest(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `回测：${args.symbol} SMA(${String(args.fast ?? DEFAULT_BACKTEST_FAST)}/${String(args.slow ?? DEFAULT_BACKTEST_SLOW)})` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       const bars = args.bars ?? DEFAULT_BACKTEST_BARS
       const params = {
         fast: args.fast ?? DEFAULT_BACKTEST_FAST,
@@ -724,7 +723,7 @@ export function assessRiskTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderRisk(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `风险评估：${args.symbol}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('get_kline', exec, async () => {
         const series = await fetchKline(deps.kernel, deps.breaker, {
           source: deps.config.dataSource,
@@ -771,7 +770,7 @@ export function stressTestTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderStress(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `压力测试：${args.symbol} ${args.scenario}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       const bars = args.bars ?? DEFAULT_BACKTEST_BARS
       const params = {
         fast: args.fast ?? DEFAULT_BACKTEST_FAST,
@@ -821,7 +820,7 @@ export function accountCreateTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderAccount(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `创建虚拟账户：${args.name}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('ping', exec, async () => {
         const account = await createAccount(
           deps.accounts,
@@ -848,9 +847,9 @@ export function accountStateTool(deps: QuantToolDeps): ToolDefinition {
     },
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderAccount(value) },
     timeoutMs: deps.config.toolTimeoutMs,
-    presentCall: args => ({ card: 'generic' as const, title: `查询账户：${String(args.account_name ?? args.account_id ?? '?')}` }),
-    async execute(args, exec) {
-      return envelopeFrom('ping', exec, async () => {
+    presentCall: args => ({ card: 'generic' as const, title: `查询账户：${args.account_name ?? args.account_id ?? '?'}` }),
+    execute(args, exec) {
+      return envelopeFrom('ping', exec, () => {
         const account = requireAccount(deps.accounts, args.account_id, args.account_name)
         const cash = account.cash
         let equity = cash
@@ -900,7 +899,7 @@ export function executeRebalanceTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderRebalance(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `调仓审核：${args.account_name}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('ping', exec, async () => {
         if (deps.approval === undefined) {
           throw new QuantError('CONFIG', '调仓需要人工审核：请在组合中加入 @deepseek-ai/dsh-user-approval 插件')
@@ -976,7 +975,7 @@ export function computeFactorTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderFactor(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `计算因子：${args.symbol} ${args.factor}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('get_kline', exec, async () => {
         const series = await fetchKline(deps.kernel, deps.breaker, {
           source: deps.config.dataSource,
@@ -986,7 +985,7 @@ export function computeFactorTool(deps: QuantToolDeps): ToolDefinition {
           cacheDir: deps.config.cacheDir,
           signal: exec.signal,
         })
-        const factorSeries = computeFactor(args.factor as FactorName, series, args.window)
+        const factorSeries = computeFactor(args.factor, series, args.window)
         return {
           symbol: args.symbol,
           factor: args.factor,
@@ -1018,7 +1017,7 @@ export function factorICTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderIC(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `IC 分析：${args.symbol} ${args.factor}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('get_kline', exec, async () => {
         const series = await fetchKline(deps.kernel, deps.breaker, {
           source: deps.config.dataSource,
@@ -1030,7 +1029,7 @@ export function factorICTool(deps: QuantToolDeps): ToolDefinition {
         })
         const forward = args.forward ?? 5
         const window = args.window ?? 20
-        const factorValues = computeFactor(args.factor as FactorName, series, window)
+        const factorValues = computeFactor(args.factor, series, window)
         const periods = rollingIC(series, factorValues, forward, window)
         const meanIC = periods.length > 0
           ? periods.reduce((sum, p) => sum + p.ic, 0) / periods.length
@@ -1066,7 +1065,7 @@ export function saveNoteTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderNoteSave(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `保存笔记：${args.title}` }),
-    async execute(args) {
+    execute(args) {
       return envelopeFrom('ping', { signal: new AbortController().signal, agent: undefined } as never, async () => {
         const note = await saveNoteEntry(deps.notes, {
           title: args.title, body: args.body,
@@ -1095,8 +1094,8 @@ export function listNotesTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderNoteList(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `查询笔记${args.symbol ? `：${args.symbol}` : ''}` }),
-    async execute(args) {
-      return envelopeFrom('ping', { signal: new AbortController().signal, agent: undefined } as never, async () => {
+    execute(args) {
+      return envelopeFrom('ping', { signal: new AbortController().signal, agent: undefined } as never, () => {
         const notes = listNoteEntries(deps.notes, {
           ...(args.symbol === undefined ? {} : { symbol: args.symbol }),
           ...(args.tag === undefined ? {} : { tag: args.tag }),
@@ -1129,8 +1128,8 @@ export function exportReportTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderNoteExport(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `导出报告${args.symbol ? `：${args.symbol}` : ''}` }),
-    async execute(args) {
-      return envelopeFrom('ping', { signal: new AbortController().signal, agent: undefined } as never, async () => {
+    execute(args) {
+      return envelopeFrom('ping', { signal: new AbortController().signal, agent: undefined } as never, () => {
         const notes = listNoteEntries(deps.notes, { ...(args.symbol === undefined ? {} : { symbol: args.symbol }) })
         return { markdown: exportNotesMarkdown(notes), note_count: notes.length }
       }) as never
@@ -1185,7 +1184,7 @@ export function compareBacktestsTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderComparison(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `对比回测：${args.symbol}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       return envelopeFrom('backtest', exec, async () => {
         const bars = args.bars ?? DEFAULT_BACKTEST_BARS
         const paramsA = {
@@ -1234,7 +1233,7 @@ function renderComparison(value: unknown): { type: 'text'; text: string }[] {
     challenger?: { fast: number; slow: number; metrics: { total_return: number; max_drawdown: number; sharpe: number } }
     delta?: { total_return_delta: number; winner: string }
   } | undefined
-  if (data?.baseline === undefined || data?.challenger === undefined || data.symbol === undefined) {
+  if (data?.baseline === undefined || data.challenger === undefined || data.symbol === undefined) {
     return [{ type: 'text', text: `对比结果为空。\n\n${DISCLAIMER}` }]
   }
   const pct = (v: number): string => `${(v * 100).toFixed(2)}%`
@@ -1270,7 +1269,7 @@ export function researchReportTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderReportExport(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `研究报告：${args.symbol}` }),
-    async execute(args, exec) {
+    execute(args, exec) {
       const bars = args.bars ?? DEFAULT_BACKTEST_BARS
       const params = {
         fast: args.fast ?? DEFAULT_BACKTEST_FAST,
@@ -1357,8 +1356,8 @@ export function optimizeParamsTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderOptimize(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `参数寻优：${args.symbol}` }),
-    async execute(args, exec) {
-      return envelopeFrom('backtest_grid', exec, async () => {
+    execute(args, exec) {
+      return envelopeFrom('backtest_grid', exec, () => {
         const jobs = deps.jobs?.()
         if (jobs === undefined) {
           throw new QuantError(
@@ -1367,11 +1366,11 @@ export function optimizeParamsTool(deps: QuantToolDeps): ToolDefinition {
           )
         }
         const spec: GridSpec = {
-          fast: resolveAxis(args as Record<string, unknown>, 'fast'),
-          slow: resolveAxis(args as Record<string, unknown>, 'slow'),
+          fast: resolveAxis(args, 'fast'),
+          slow: resolveAxis(args, 'slow'),
         }
         const bars = args.bars ?? DEFAULT_OPTIMIZE_BARS
-        const rankBy = (args.rank_by ?? DEFAULT_RANK_METRIC) as RankMetric
+        const rankBy = (args.rank_by ?? DEFAULT_RANK_METRIC)
         const topN = args.top_n ?? TOP_N_LIMITS.default
         if (!Number.isSafeInteger(topN) || topN < TOP_N_LIMITS.min || topN > TOP_N_LIMITS.max) {
           throw new QuantError('DATA', `top_n 必须是 ${String(TOP_N_LIMITS.min)}-${String(TOP_N_LIMITS.max)} 的整数`)
@@ -1505,8 +1504,8 @@ export function walkForwardTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderWalkForward(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: args => ({ card: 'generic' as const, title: `Walk-forward：${args.symbol}` }),
-    async execute(args, exec) {
-      return envelopeFrom('backtest_grid', exec, async () => {
+    execute(args, exec) {
+      return envelopeFrom('backtest_grid', exec, () => {
         const jobs = deps.jobs?.()
         if (jobs === undefined) {
           throw new QuantError(
@@ -1515,12 +1514,12 @@ export function walkForwardTool(deps: QuantToolDeps): ToolDefinition {
           )
         }
         const spec: GridSpec = {
-          fast: resolveAxis(args as Record<string, unknown>, 'fast'),
-          slow: resolveAxis(args as Record<string, unknown>, 'slow'),
+          fast: resolveAxis(args, 'fast'),
+          slow: resolveAxis(args, 'slow'),
         }
         const bars = args.bars ?? DEFAULT_BACKTEST_BARS
         const trainRatio = args.train_ratio ?? TRAIN_RATIO_LIMITS.default
-        const rankBy = (args.rank_by ?? DEFAULT_RANK_METRIC) as RankMetric
+        const rankBy = (args.rank_by ?? DEFAULT_RANK_METRIC)
         const topN = args.top_n ?? TOP_N_LIMITS.default
         if (!Number.isSafeInteger(topN) || topN < TOP_N_LIMITS.min || topN > TOP_N_LIMITS.max) {
           throw new QuantError('DATA', `top_n 必须是 ${String(TOP_N_LIMITS.min)}-${String(TOP_N_LIMITS.max)} 的整数`)
@@ -1653,8 +1652,8 @@ export function snapshotListTool(deps: QuantToolDeps): ToolDefinition {
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderSnapshotList(value) },
     timeoutMs: deps.config.toolTimeoutMs,
     presentCall: () => ({ card: 'generic' as const, title: '回测快照列表' }),
-    async execute(_args, exec) {
-      return envelopeFrom('ping', exec, async () => {
+    execute(_args, exec) {
+      return envelopeFrom('ping', exec, () => {
         return { snapshots: listSnapshots(deps.snapshots).map(snapshot => ({
           result_id: snapshot.id,
           symbol: snapshot.symbol,
@@ -1722,8 +1721,8 @@ export function snapshotDeleteTool(deps: QuantToolDeps): ToolDefinition {
     },
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderSnapshotDelete(value) },
     timeoutMs: deps.config.toolTimeoutMs,
-    presentCall: args => ({ card: 'generic' as const, title: `删除快照：${String(args.result_id).slice(0, 8)}` }),
-    async execute(args, exec) {
+    presentCall: args => ({ card: 'generic' as const, title: `删除快照：${args.result_id.slice(0, 8)}` }),
+    execute(args, exec) {
       return envelopeFrom('ping', exec, async () => {
         if (deps.approval === undefined) {
           throw new QuantError('CONFIG', '删除快照需要人工审核：请在组合中加入 @deepseek-ai/dsh-user-approval 插件')
@@ -1796,9 +1795,9 @@ export function crossFactorICTool(deps: QuantToolDeps): ToolDefinition {
     },
     output: { schema: ENVELOPE_SCHEMA, render: (_args, value) => renderCrossIC(value) },
     timeoutMs: deps.config.toolTimeoutMs,
-    presentCall: args => ({ card: 'generic' as const, title: `横截面 IC：${(args.symbols as string[] | undefined)?.join('/') ?? ''} ${String(args.factor ?? 'momentum')}` }),
-    async execute(args, exec) {
-      return envelopeFrom('get_kline', exec, async () => {
+    presentCall: args => ({ card: 'generic' as const, title: `横截面 IC：${(args.symbols as string[] | undefined)?.join('/') ?? ''} ${args.factor ?? 'momentum'}` }),
+    execute(args, exec) {
+      return envelopeFrom('get_kline', exec, () => {
         const jobs = deps.jobs?.()
         if (jobs === undefined) {
           throw new QuantError(
@@ -1806,7 +1805,7 @@ export function crossFactorICTool(deps: QuantToolDeps): ToolDefinition {
             '横截面 IC 需要后台任务运行时：请在组合中加入 @deepseek-ai/dsh-jobs-local 与 @deepseek-ai/dsh-tool-jobs',
           )
         }
-        const symbols = args.symbols as string[]
+        const symbols = args.symbols
         if (!Array.isArray(symbols) || symbols.length < PANEL_SIZE_LIMITS.min || symbols.length > PANEL_SIZE_LIMITS.max) {
           throw new QuantError('DATA', `symbols 必须是 ${String(PANEL_SIZE_LIMITS.min)}-${String(PANEL_SIZE_LIMITS.max)} 只标的的数组`)
         }
@@ -1814,7 +1813,7 @@ export function crossFactorICTool(deps: QuantToolDeps): ToolDefinition {
           throw new QuantError('DATA', 'symbols 数组包含重复标的')
         }
         for (const symbol of symbols) validateSymbol(symbol)
-        const factor = (args.factor ?? 'momentum') as FactorName
+        const factor = (args.factor ?? 'momentum')
         const horizon = args.horizon ?? HORIZON_LIMITS.default
         const bars = args.bars ?? DEFAULT_KLINE_BARS
         if (!Number.isSafeInteger(horizon) || horizon < HORIZON_LIMITS.min || horizon > HORIZON_LIMITS.max) {
@@ -1919,8 +1918,8 @@ function renderCrossIC(value: unknown): { type: 'text'; text: string }[] {
   const lines = [
     `横截面 IC 评估已启动（job_id: ${data.job_id}）`,
     `- 面板：${(data.symbols ?? []).join('、')}（${String((data.symbols ?? []).length)} 只）`,
-    `- 因子：${String(data.factor ?? 'momentum')}；前视：${String(data.horizon ?? HORIZON_LIMITS.default)} 日`,
-    String(data.hint ?? ''),
+    `- 因子：${data.factor ?? 'momentum'}；前视：${String(data.horizon ?? HORIZON_LIMITS.default)} 日`,
+    data.hint ?? '',
     '',
     DISCLAIMER,
   ]

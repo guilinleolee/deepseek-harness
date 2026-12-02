@@ -22,6 +22,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { readStringField } from './dragon-registry.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 
@@ -74,11 +75,13 @@ function toEntries(value: unknown): ManifestEntry[] {
   const entries: ManifestEntry[] = []
   for (const record of value as ManifestRecord[]) {
     entries.push({
-      id: String(record.id ?? ''),
-      tier: String(record.tier ?? ''),
-      decision: String(record.decision ?? ''),
-      commercialUse: String(record.commercial_use ?? ''),
-      obligations: Array.isArray(record.obligations) ? record.obligations.map(item => String(item)) : [],
+      id: readStringField(record, 'id'),
+      tier: readStringField(record, 'tier'),
+      decision: readStringField(record, 'decision'),
+      commercialUse: readStringField(record, 'commercial_use'),
+      obligations: Array.isArray(record.obligations)
+        ? record.obligations.filter((item): item is string => typeof item === 'string')
+        : [],
     })
   }
   return entries

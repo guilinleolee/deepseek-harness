@@ -37,7 +37,7 @@ function stagedLintFiles(): string[] {
   if (result.status !== 0) {
     throw new Error(`run-oxlint-staged: git diff --cached failed with status ${result.status}.`)
   }
-  return (result.stdout ?? '')
+  return result.stdout
     .split('\0')
     .filter(f => f !== '' && LINTED_EXTENSIONS.has(f.slice(f.lastIndexOf('.'))))
     .filter(f => !f.startsWith('vendor/') || !/^vendor\/[^/]+\/src\//.test(f))
@@ -57,8 +57,8 @@ function runChunk(files: readonly string[], passArgs: readonly string[]): boolea
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
-  process.stdout.write(result.stdout ?? '')
-  process.stderr.write(result.stderr ?? '')
+  process.stdout.write(result.stdout)
+  process.stderr.write(result.stderr)
   return result.status === 0
 }
 
