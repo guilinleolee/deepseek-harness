@@ -96,12 +96,12 @@ export class LeadLedgerService {
     this.documents = domain.table('lead_documents')
   }
 
-/**
- * One lead by id, readable by the operator; a miss or an out-of-scope read fails friendly.
- * @param leadId - the lead to read.
- * @param operator - the resolved operator.
- * @returns the lead record.
- */
+  /**
+   * One lead by id, readable by the operator; a miss or an out-of-scope read fails friendly.
+   * @param leadId - the lead to read.
+   * @param operator - the resolved operator.
+   * @returns the lead record.
+   */
   getLead(leadId: string, operator: ResolvedOperator): Lead {
     return this.requireReadable(this.leads.get(LeadId(leadId)), leadId, operator)
   }
