@@ -201,10 +201,10 @@ describe('final P3 render and forward fills', () => {
 
 function contentStubWith(listTemplates: () => unknown[] | Promise<undefined>): NurtureContentService {
   const base = contentOf()
-  return { ...base, listTemplates } as never
+  return Object.assign(base, { listTemplates })
 }
 
 function sopStubWith(listTemplates: () => unknown[] | Promise<undefined>): SopService {
   const base = sopOf()
-  return { ...base, listTemplates } as never
+  return Object.assign(base, { listTemplates })
 }

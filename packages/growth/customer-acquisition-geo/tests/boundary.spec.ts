@@ -50,7 +50,7 @@ describe('geo fetch-boundary gate (feed-in §4 red line 1, GEO scope)', () => {
     const disposer = installGeoBoundaryGate(ctx, onDeny)
     const next = vi.fn(async (): Promise<PreToolDecision> => ({ kind: 'allow' }))
 
-    const denied = await ctx.waterfall(ctx as never, 'tools/pre-execute', {
+    const denied: PreToolDecision = await ctx.waterfall('tools/pre-execute', {
       name: 'customer_acquisition_geo_scan',
       arguments: { url: 'https://a.com', urls: ['https://b.com'] },
     } as never, next)
@@ -58,14 +58,14 @@ describe('geo fetch-boundary gate (feed-in §4 red line 1, GEO scope)', () => {
     expect(next).not.toHaveBeenCalled()
     expect(onDeny).toHaveBeenCalledWith('customer_acquisition_geo_scan', expect.any(String), undefined)
 
-    const foreign = await ctx.waterfall(ctx as never, 'tools/pre-execute', {
+    const foreign: PreToolDecision = await ctx.waterfall('tools/pre-execute', {
       name: 'customer_acquisition_geo_history',
       arguments: {},
     } as never, next)
     expect(foreign).toEqual({ kind: 'allow' })
     expect(next).toHaveBeenCalledTimes(1)
 
-    const outside = await ctx.waterfall(ctx as never, 'tools/pre-execute', {
+    const outside: PreToolDecision = await ctx.waterfall('tools/pre-execute', {
       name: 'bash',
       arguments: {},
     } as never, next)

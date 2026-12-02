@@ -74,7 +74,7 @@ describe('P4 dashboard aggregation', () => {
     const pooled = await p1.ledger.createLead({ company_name: '公海二', source: 'chat' }, FULL_OPERATOR, 'agent')
     const domain = p1.harness.service.requireDomain()
     // a pool lead, an old lead outside every preset window, and an invalid intent
-    await domain.table('leads').put(pooled.id as never, { ...pooled, owner_id: undefined } as never)
+    await domain.table('leads').put(pooled.id, { ...pooled, owner_id: undefined })
     await p1.ledger.applyIntent(owned.id, 'high')
     await p1.ledger.applyIntent(pooled.id, 'low')
     await domain.table('leads').put('lead-old' as never, {
@@ -118,7 +118,7 @@ describe('P4 dashboard aggregation', () => {
     const pooled = await p1.ledger.createLead({ company_name: '公海二', source: 'chat' }, OWN_OPERATOR, 'agent')
     const other = await p1.ledger.createLead({ company_name: '他人三', source: 'email' }, FULL_OPERATOR, 'agent')
     const domain = p1.harness.service.requireDomain()
-    await domain.table('leads').put(pooled.id as never, { ...pooled, owner_id: undefined } as never)
+    await domain.table('leads').put(pooled.id, { ...pooled, owner_id: undefined })
     await domain.table('score_runs').put('run-x' as never, scoreRunRow('run-x', other.id, 70, NOW) as never)
     await domain.table('sop_tasks').put('k1' as never, sopTaskRow('k1', owned.id, 'done', NOW) as never)
     await domain.table('sop_tasks').put('k2' as never, sopTaskRow('k2', other.id, 'done', NOW) as never)
@@ -213,7 +213,7 @@ describe('P4 overview tool and render', () => {
     await tool.execute({ period: 'week' }, { agent: { id: 'a1' } } as never)
     expect(overview).toHaveBeenLastCalledWith({ period: 'week' }, FULL_OPERATOR)
     expect(value.totals.lead_count).toBe(3)
-    const blocks = tool.output.render({}, value as never)
+    const blocks = tool.output.render({}, value)
     expect((blocks[0] as { text: string }).text).toContain('获客数据看板')
     const call = tool.presentCall?.({ period: 'week', group_by: 'industry' })
     expect((call as { title?: string }).title).toBe('获客数据看板')
@@ -300,7 +300,7 @@ describe('P4 panel Remote read faces', () => {
     expect(icp.length).toBeGreaterThan(0)
     expect(templates.length).toBeGreaterThan(0)
 
-    const geo = await service.listGeoScansRemote() as GeoScanListValue
+    const geo: GeoScanListValue = await service.listGeoScansRemote()
     expect(geo.total).toBe(3)
     expect(geo.items.map(row => row.scan_id)).toEqual(['s3', 's2', 's1'])
     expect(geo.items[2]).toMatchObject({ score: 92, report_id: 'r2', finished_at: NOW + 1 })

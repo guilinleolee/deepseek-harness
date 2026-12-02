@@ -324,7 +324,7 @@ describe('P1 scoring flows', () => {
 
   it('history retains runs with weight snapshots and respects scope', async () => {
     const { lead, runId } = await makeScoredLead(p1, '历史线索')
-    const before = (await p1.scoring.history({ lead_id: lead.id }, FULL_OPERATOR)).items[0]
+    const before = p1.scoring.history({ lead_id: lead.id }, FULL_OPERATOR).items[0]
     expect(before?.run.id).toBe(runId)
     expect(before?.items).toHaveLength(5)
 
@@ -337,19 +337,19 @@ describe('P1 scoring flows', () => {
     })))
     await p1.scoring.scoreOne({ lead_id: lead.id }, FULL_OPERATOR, 'agent')
 
-    const history = await p1.scoring.history({ lead_id: lead.id }, FULL_OPERATOR)
+    const history = p1.scoring.history({ lead_id: lead.id }, FULL_OPERATOR)
     expect(history.total).toBe(2)
     expect(history.items[0]?.run.created_at).toBeGreaterThan(history.items[1]?.run.created_at ?? 0)
 
-    const single = await p1.scoring.history({ run_id: runId }, FULL_OPERATOR)
+    const single = p1.scoring.history({ run_id: runId }, FULL_OPERATOR)
     expect(single.total).toBe(1)
 
     const ownLead = await p1.ledger.createLead({ company_name: '员工线索' }, OWN_OPERATOR, 'agent')
     await p1.scoring.scoreOne({ lead_id: ownLead.id }, OWN_OPERATOR, 'agent')
-    const ownView = await p1.scoring.history({}, OWN_OPERATOR)
+    const ownView = p1.scoring.history({}, OWN_OPERATOR)
     expect(ownView.items.map(entry => entry.run.lead_id)).toEqual([ownLead.id])
 
-    const poolView = await p1.scoring.history({}, OWN_OPERATOR_2)
+    const poolView = p1.scoring.history({}, OWN_OPERATOR_2)
     expect(poolView.total).toBe(0)
   })
 })

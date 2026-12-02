@@ -424,7 +424,7 @@ describe('quant_stress_test', () => {
 describe('PET tool renders', () => {
   // 内存版 KvTable：put/get/entries 齐全，供 PET 工具落盘。
   const memTable = (): never => {
-    const store = new Map()
+    const store = new Map<unknown, unknown>()
     return {
       entries: () => store.entries(),
       get size() { return store.size },
@@ -465,12 +465,14 @@ describe('PET tool renders', () => {
 
   it('renders the create/state/rebalance failure and empty paths', () => {
     const failure = { code: 1002, msg: '未找到账户', data: null }
-    for (const render of [
-      accountCreateTool(petDepsLocal()).output.render,
-      accountStateTool(petDepsLocal()).output.render,
-      executeRebalanceTool(petDepsLocal()).output.render,
+    // Each definition renders independently; binding the method to its own
+    // definition keeps `this` intact, which an unbound reference would drop.
+    for (const definition of [
+      accountCreateTool(petDepsLocal()),
+      accountStateTool(petDepsLocal()),
+      executeRebalanceTool(petDepsLocal()),
     ]) {
-      expect(textOf(render({}, failure as never))).toContain('请求失败')
+      expect(textOf(definition.output.render({}, failure as never))).toContain('请求失败')
     }
     const empty = accountCreateTool(petDepsLocal()).output.render({}, { code: 0, msg: 'ok', data: {} })
     expect(textOf(empty)).toContain('账户信息为空')
@@ -480,7 +482,7 @@ describe('PET tool renders', () => {
     expect(textOf(emptyRebalance)).toContain('调仓结果为空')
 
     // renderAccount 的持仓列表与缺省 equityLine；renderRebalance 的缺省 cash_after
-    const stateRender = accountStateTool(petDepsLocal()).output.render
+    const stateTool = accountStateTool(petDepsLocal())
     const fullState = {
       code: 0, msg: 'ok',
       data: {
@@ -489,12 +491,12 @@ describe('PET tool renders', () => {
         equity: 1500,
       },
     }
-    const stateText = textOf(stateRender({}, fullState))
+    const stateText = textOf(stateTool.output.render({}, fullState))
     expect(stateText).toContain('000001')
     expect(stateText).toContain('总权益 1500')
 
-    const rebalanceRender = executeRebalanceTool(petDepsLocal()).output.render
-    const rebalanceText = textOf(rebalanceRender({}, {
+    const rebalanceTool = executeRebalanceTool(petDepsLocal())
+    const rebalanceText = textOf(rebalanceTool.output.render({}, {
       code: 0, msg: 'ok',
       data: {
         account_name: '研究一号',

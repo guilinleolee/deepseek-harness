@@ -25,7 +25,7 @@ describe('repairJsonNewlines', () => {
   })
 
   it('repairs a parse-failing body with in-string line breaks', () => {
-    const parsed = JSON.parse(repairJsonNewlines('{"a":"第一行\n第二行"}'))
+    const parsed = JSON.parse(repairJsonNewlines('{"a":"第一行\n第二行"}')) as { a: string }
     expect(parsed.a).toBe('第一行\n第二行')
   })
 })
@@ -142,7 +142,7 @@ describe('SOP scope guard mirror', () => {
     capabilities: { lead_scope: 'own', can_manage_global_templates: false, can_delete_any_lead: false, can_export: false, can_manage_settings: false },
   } as unknown as Parameters<typeof assertSopScope>[1]
   it('blocks pool and other-owned leads for copy and SOP generation alike', () => {
-    expect(() => assertSopScope(lead, ownOperator)).toThrow('先领取')
-    expect(() => assertSopScope({ ...lead, owner_id: 'u2' } as unknown as Parameters<typeof assertSopScope>[0], ownOperator)).toThrow('无权为他人线索')
+    expect(() => { assertSopScope(lead, ownOperator) }).toThrow('先领取')
+    expect(() => { assertSopScope({ ...lead, owner_id: 'u2' } as unknown as Parameters<typeof assertSopScope>[0], ownOperator) }).toThrow('无权为他人线索')
   })
 })
