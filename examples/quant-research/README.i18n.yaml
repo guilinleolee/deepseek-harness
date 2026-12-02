@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write examples/quant-research/README.md
 /quant-research-example:
-  en: c7d354ddd5c4f551
-  zh: e76e1432958a91cc
+  en: cb48bc04fc5ca539
+  zh: f57c7d4c6f4e3431
 /quant-research-example/keyless-snapshot:
   en: d7523a9779b8eb07
   zh: 54e698df0a05679a
