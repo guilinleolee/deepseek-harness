@@ -20,6 +20,8 @@ interface FakeProcessOptions {
   readonly stderrText?: string
   readonly neverExits?: boolean
   readonly noStdin?: boolean
+  /** Make the teardown wait reject after the answer was read (a closed runner IPC). */
+  readonly reapRejectsWith?: Error
   readonly stdoutReader?: undefined
   respondAfterFirstPoll?: boolean
 }
@@ -52,10 +54,15 @@ function fakeProcess(options: FakeProcessOptions = {}): { process: KernelProcess
     stderr: {
       readFrom: () => ({ text: options.stderrText ?? '', nextOffset: (options.stderrText ?? '').length, lossy: false }),
     },
-    waitForExit: (signal?: AbortSignal): Promise<boolean> => new Promise((resolve) => {
+    waitForExit: (signal?: AbortSignal): Promise<boolean> => new Promise((resolve, reject) => {
       const timer = setInterval(() => {
         if (exits || terminated) {
           clearInterval(timer)
+          const reapFailure = options.reapRejectsWith
+          if (reapFailure !== undefined && terminated) {
+            reject(reapFailure)
+            return
+          }
           resolve(true)
           return
         }
@@ -197,6 +204,17 @@ describe('QuantKernelClient.request', () => {
     const { process } = fakeProcess({ stdoutText: okResponse('other-id', {}) })
     const { spawn } = spawnReturning(process)
     await expect(client(spawn).request('ping', {}, undefined)).rejects.toThrow(/不匹配的请求 id/)
+  })
+
+  it('keeps the read answer when teardown fails to prove the exit', async () => {
+    // A completed request terminates the child; if the runner IPC already
+    // closed, that termination reports EPIPE. The answer was read, so it wins.
+    const { process } = fakeProcess({
+      stdoutText: okResponse('r-1', { value: 7 }),
+      reapRejectsWith: new Error('write EPIPE'),
+    })
+    const { spawn } = spawnReturning(process)
+    await expect(client(spawn).request('ping', {}, undefined)).resolves.toEqual({ value: 7 })
   })
 
   it('throws KERNEL when the child has no stdin', async () => {
