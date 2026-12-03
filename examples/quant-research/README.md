@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-A runnable composition for the quant-research plugin: storage (denial audit), the subprocess capability for the Python kernel, the declarative agent loop, and the plugin with the offline `synthetic` data source. `cordis.yml` is the real-use base (DeepSeek adapter); `cordis.snapshot.yml` is its keyless counterpart that swaps in the scripted `quant-mock` adapter.
+A runnable composition for the quant-research plugin: storage (denial audit), the subprocess capability for the Python kernel, the native tool executor the loop dispatches through, the declarative agent loop, and the plugin with the offline `synthetic` data source. `cordis.yml` is the real-use base (DeepSeek adapter); `cordis.snapshot.yml` is its keyless counterpart that swaps in the scripted `quant-mock` adapter.
 
 ## Keyless snapshot
 

@@ -2,7 +2,7 @@
 
 English | [中文](README.md)
 
-量化研究插件的可运行组合：存储（拒绝审计）、承载 Python 内核的 subprocess 能力、声明式 agent loop，以及带离线 `synthetic` 数据源的插件本体。`cordis.yml` 是真实用法基座（DeepSeek 适配器）；`cordis.snapshot.yml` 是其无钥快照对应物，换入脚本化的 `quant-mock` 适配器。
+量化研究插件的可运行组合：存储（拒绝审计）、承载 Python 内核的 subprocess 能力、loop 派发所用的原生工具执行器、声明式 agent loop，以及带离线 `synthetic` 数据源的插件本体。`cordis.yml` 是真实用法基座（DeepSeek 适配器）；`cordis.snapshot.yml` 是其无钥快照对应物，换入脚本化的 `quant-mock` 适配器。
 
 ## 无钥快照
 
