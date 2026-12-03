@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-03-kernel-request-teardown-outcome.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-12-03-kernel-request-teardown-outcome.md
+/agent-note-kernel-request-results-survive-teardown:
+  en: 3dd854cfc8217dc6
+  zh: 7944208db433785b
+/agent-note-kernel-request-results-survive-teardown/problem:
+  en: 4013adfb75f93f05
+  zh: 8f4791531709489f
+/agent-note-kernel-request-results-survive-teardown/decision:
+  en: 446587d698ee98f6
+  zh: 9ae7faddf742cb47
+/agent-note-kernel-request-results-survive-teardown/alternatives-considered:
+  en: 2d39b4bbeec7e1e6
+  zh: 3382aae9802cb89e
+/agent-note-kernel-request-results-survive-teardown/consequences:
+  en: d77d56632a43d8c2
+  zh: 5fe9f7e034daf20c
