@@ -128,7 +128,13 @@ export class QuantKernelClient {
       clearTimeout(timer)
       signal?.removeEventListener('abort', onExternalAbort)
       handle.terminate()
-      await handle.waitForExit()
+      // Teardown never replaces the request's own outcome. Terminating a
+      // process whose runner IPC has already closed reports that write failure
+      // here even though the answer was already read, so awaiting it unguarded
+      // turns a completed call into an EPIPE.
+      await handle.waitForExit().catch((reapError: unknown) => {
+        void reapError
+      })
     }
   }
 
